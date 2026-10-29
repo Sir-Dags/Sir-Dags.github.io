@@ -613,6 +613,16 @@ main {
   .glitch-sparkles circle { animation: none; opacity: 0.9; }
 }
 
+/* keep hero text and buttons above the comet trail */
+.hero .eyebrow,
+.hero-title,
+.hero-subtitle,
+.hero-desc,
+.hero-cta {
+  position: relative;
+  z-index: 2;
+}
+
 .eyebrow {
   color: var(--accent);
   font-size: 0.85rem;

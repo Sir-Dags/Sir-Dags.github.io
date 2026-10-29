@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Day mode disabled for now; restore this script and the toggle button to bring it back.
 <script>
   if (localStorage.getItem('sir-dags-theme') === 'light') {
     document.documentElement.setAttribute('data-theme', 'light');
   }
 </script>
+-->
 <title>Sir Dags | Portfolio</title>
 <meta name="description" content="Sir Dags: software developer portfolio, launched from deep space.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚀</text></svg>">
@@ -28,7 +30,7 @@
   <nav class="nav">
     <a href="#home" class="logo">Sir<span>Dags</span></a>
     <div class="nav-right">
-      <button id="theme-toggle" class="theme-toggle" aria-label="Toggle light/dark theme">
+      <button id="theme-toggle" class="theme-toggle" style="display: none;" aria-label="Toggle light/dark theme">
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12h2.5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
       </button>
@@ -182,37 +184,37 @@
       <div class="pole pole-right"></div>
     </div>
     <h2 class="section-title"><span class="section-num">02</span> Projects</h2>
-    <p class="section-sub">A few of the things I've built, from game systems to research code.</p>
+    <p class="section-sub">A few of the things I've built, from game systems to research. (Click on a card to check it out!)</p>
 
     <div class="projects-grid">
-      <div class="project-card">
+      <a class="project-card" href="https://www.linkedin.com/in/laura-pet-webb/overlay/Position/2705824938/treasury/?profileId=ACoAACRT64YBTIn3DA6tQK5kaKoThsozJ2eDb-g" target="_blank" rel="noopener noreferrer">
         <div class="project-card-head">
           <span class="project-name">PlanClan</span>
         </div>
         <p class="project-desc">A web app for group-focused calendar and task management, built from concept through development. Shared calendars, event timelines, and task tracking backed by Firebase auth and real-time sync.</p>
         <div class="project-meta"><span class="lang-dot" style="background:#f1e05a"></span><span>JavaScript, Firebase</span></div>
-      </div>
-      <div class="project-card">
+      </a>
+      <a class="project-card" href="https://sir-dags.itch.io/iron-will" target="_blank" rel="noopener noreferrer">
         <div class="project-card-head">
           <span class="project-name">Game Design Portfolio (Iron Will + others)</span>
         </div>
         <p class="project-desc">A collection of concept games built across Unity, Godot, and LOVE2D, with original gameplay mechanics, level designs, and interactive systems built from scratch.</p>
         <div class="project-meta"><span class="lang-dot" style="background:#dea584"></span><span>C#, Go, GDScript, Lua</span></div>
-      </div>
-      <div class="project-card">
+      </a>
+      <a class="project-card" href="https://www.linkedin.com/in/laura-pet-webb/overlay/Position/2231573992/treasury/?profileId=ACoAACRT64YBTIn3DA6tQK5kaKoThsozJ2eDb-g" target="_blank" rel="noopener noreferrer">
         <div class="project-card-head">
           <span class="project-name">Concurrent Matrix Multiplication</span>
         </div>
         <p class="project-desc">A multithreaded Java application for matrix multiplication in multicore systems, developed with Dr. Neeraj Mittal and presented to 80+ attendees at the UT Dallas Clark Scholar Program.</p>
         <div class="project-meta"><span class="lang-dot" style="background:#b07219"></span><span>Java</span></div>
-      </div>
-      <div class="project-card">
+      </a>
+      <a class="project-card" href="https://www.printables.com/@Sir_Dags_1971429" target="_blank" rel="noopener noreferrer">
         <div class="project-card-head">
           <span class="project-name">3D Modeling &amp; Printing</span>
         </div>
         <p class="project-desc">Custom 3D models designed for personal and project use, published and shared with over 100 downloads and likes.</p>
         <div class="project-meta"><span class="lang-dot" style="background:#8b91ab"></span><span>Design</span></div>
-      </div>
+      </a>
     </div>
   </section>
 
