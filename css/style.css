@@ -412,7 +412,19 @@ ul { list-style: none; }
   font-size: 1.2rem;
   letter-spacing: 0.02em;
 }
+.logo {
+  display: inline-flex;
+  align-items: center;
+}
 .logo span { color: var(--accent); }
+.logo-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 0.55rem;
+  border: 1px solid var(--border);
+}
 
 .nav-right {
   display: flex;
@@ -760,6 +772,74 @@ main {
   max-width: 620px;
 }
 
+/* Per-role skills: button beside the description, hover/focus shows tags */
+.timeline-item:has(.exp-skills) {
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+}
+.exp-skills {
+  position: relative;
+  flex-shrink: 0;
+  margin-top: 1.9rem;
+}
+.exp-skills-btn {
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.exp-skills:hover .exp-skills-btn,
+.exp-skills-btn:focus-visible {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+.exp-skills-pop {
+  position: absolute;
+  top: -0.5rem;
+  left: 100%;
+  z-index: 5;
+  width: max-content;
+  max-width: min(420px, 40vw);
+  margin-left: 0.75rem;
+  padding: 1rem;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-6px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+/* invisible bridge so the panel stays open while the cursor crosses the gap */
+.exp-skills-pop::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: 0.75rem;
+}
+.exp-skills:hover .exp-skills-pop,
+.exp-skills:focus-within .exp-skills-pop {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.exp-skills-pop .skill-tag {
+  padding: 0.4rem 0.85rem;
+  font-size: 0.78rem;
+}
+
 /* ============ Projects ============ */
 .projects-grid {
   display: grid;
@@ -971,4 +1051,19 @@ main {
     gap: 1rem;
     text-align: center;
   }
+
+  .timeline-item:has(.exp-skills) {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .exp-skills { margin-top: 0; }
+  .exp-skills-pop {
+    top: calc(100% + 0.5rem);
+    left: 0;
+    margin-left: 0;
+    width: min(420px, 80vw);
+    max-width: none;
+    transform: translateY(-6px);
+  }
+  .exp-skills-pop::before { display: none; }
 }
