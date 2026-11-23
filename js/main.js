@@ -256,3 +256,12 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 })();
+
+// ============ Cleanup stats pop-up ============
+(function impactPop() {
+  const pop = document.getElementById('impact-pop');
+  if (!pop) return;
+  pop.querySelector('.impact-close').addEventListener('click', () => {
+    pop.classList.add('is-hidden');
+  });
+})();

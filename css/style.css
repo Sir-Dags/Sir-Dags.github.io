@@ -766,6 +766,18 @@ main {
   margin: 0.35rem 0 0.5rem;
 }
 
+.org-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: color 0.2s ease;
+}
+.org-link:hover,
+.org-link:focus-visible {
+  color: var(--accent-2);
+}
+
 .timeline-content p {
   color: var(--text-dim);
   font-size: 0.95rem;
@@ -828,6 +840,13 @@ main {
   bottom: 0;
   right: 100%;
   width: 0.75rem;
+}
+/* each .section is its own stacking context (reveal transform), so lift the
+   open one above the next section or a tall panel gets covered and closes */
+.section:has(.exp-skills:hover),
+.section:has(.exp-skills:focus-within) {
+  position: relative;
+  z-index: 10;
 }
 .exp-skills:hover .exp-skills-pop,
 .exp-skills:focus-within .exp-skills-pop {
@@ -1013,6 +1032,105 @@ main {
 #back-to-top:hover {
   border-color: var(--accent);
   transform: translateY(-3px);
+}
+
+/* ============ Cleanup stats pop-up ============ */
+.impact-pop {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 60;
+  width: 290px;
+  padding: 18px 20px 20px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(160deg, rgba(40, 46, 66, 0.72), rgba(12, 15, 26, 0.82));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #e7e9f3;
+  animation: impact-in 0.5s ease 1.2s both;
+}
+.impact-pop.is-hidden {
+  animation: none;
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+@keyframes impact-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.impact-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.impact-close:hover {
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.impact-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #c3c8d8;
+  margin-bottom: 12px;
+}
+.impact-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
+}
+
+.impact-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.impact-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+.impact-num {
+  font-family: var(--font-head);
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.impact-label {
+  font-size: 0.8rem;
+  color: #a4aac0;
+  line-height: 1.35;
+}
+
+@media (max-width: 720px) {
+  .impact-pop { right: 12px; bottom: 12px; width: calc(100% - 24px); max-width: 290px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .impact-pop { animation: none; }
 }
 
 /* ============ Responsive ============ */
