@@ -3,407 +3,1447 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- Day mode disabled for now; restore this script and the toggle button to bring it back.
-<script>
-  if (localStorage.getItem('sir-dags-theme') === 'light') {
-    document.documentElement.setAttribute('data-theme', 'light');
-  }
-</script>
--->
-<title>Sir Dags | Portfolio</title>
-<meta name="description" content="Sir Dags: software developer portfolio, launched from deep space.">
+<title>Sir Dags</title>
+<meta name="description" content="Sir Dags (Laura Webb): developer, designer and tester. A portfolio styled like a retro desktop.">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* ============ Tokens ============ */
+:root {
+  --desk: #1f3fb4;          /* royal blue desktop */
+  --desk-dot: #2a4cc4;
+  --face: #f5f0e4;          /* off-white window face */
+  --light: #fffdf7;
+  --shadow: #a39d8c;
+  --dark: #1b1d33;
+  --ink: #14183a;
+  --title-a: #0c1c5c;
+  --title-b: #2f54d6;
+  --title-off-a: #8f8a7c;
+  --title-off-b: #c9c2b0;
+  --red: #ef4444;
+  --side-w: 196px;
+  --font-px: 'Pixelify Sans', monospace;   /* Start button, Start menu band, badge, big titles */
+  --font-title: 'VT323', monospace;        /* titles, labels and numbers */
+  --font-ui: Tahoma, Verdana, 'Segoe UI', sans-serif;
+  --raised: inset -1px -1px var(--dark), inset 1px 1px var(--light), inset -2px -2px var(--shadow), inset 2px 2px var(--face);
+  --sunken: inset -1px -1px var(--light), inset 1px 1px var(--shadow), inset -2px -2px var(--face), inset 2px 2px var(--dark);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  background: var(--desk);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow: hidden;
+}
+a { color: var(--title-b); }
+ul { list-style: none; }
+button { font: inherit; color: inherit; }
+::selection { background: var(--title-a); color: var(--light); }
+
+/* ============ Desktop ============ */
+.desktop {
+  position: fixed;
+  inset: 0 var(--side-w) 38px 0;
+  background-color: var(--desk);
+  background-image: radial-gradient(var(--desk-dot) 1px, transparent 1px);
+  background-size: 6px 6px;
+  overflow: hidden;
+}
+
+.icons {
+  position: absolute;
+  top: 14px;
+  left: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 1;
+}
+.icon {
+  width: 84px;
+  padding: 4px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: 1px dotted transparent;
+  color: var(--light);
+  cursor: pointer;
+  text-align: center;
+  font-family: var(--font-title);
+  font-size: 17px;
+  line-height: 1.15;
+}
+.icon svg { width: 34px; height: 34px; shape-rendering: crispEdges; }
+.icon span { padding: 1px 3px; }
+.icon:hover span, .icon:focus-visible span { background: var(--title-a); }
+.icon:focus-visible { outline: none; border-color: var(--light); }
+
+/* spinning badge */
+.badge {
+  position: absolute;
+  right: 22px;
+  bottom: 18px;
+  width: 128px;
+  height: 128px;
+  z-index: 1;
+}
+.badge svg { width: 100%; height: 100%; animation: spin 18s linear infinite; }
+.badge text { fill: var(--light); font-family: var(--font-px); font-size: 11px; letter-spacing: 3px; }
+.badge img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============ Windows ============ */
+.win {
+  position: absolute;
+  width: var(--w, 300px);
+  max-width: calc(100vw - 20px);
+  padding: 3px;
+  background: var(--face);
+  box-shadow: var(--raised), 6px 8px 0 rgba(12, 28, 92, 0.35);
+  display: flex;
+  flex-direction: column;
+}
+.win[hidden] { display: none; }
+.titlebar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 2px 0 4px;
+  background: linear-gradient(90deg, var(--title-off-a), var(--title-off-b));
+  color: var(--light);
+  font-family: var(--font-title);
+  font-size: 18px;
+  user-select: none;
+  cursor: grab;
+  touch-action: none;
+}
+.win.active .titlebar { background: linear-gradient(90deg, var(--title-a), var(--title-b)); }
+.titlebar img { width: 16px; height: 16px; }
+.titlebar span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb-btn {
+  width: 18px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--face);
+  border: none;
+  box-shadow: var(--raised);
+  color: var(--ink);
+  font-family: var(--font-title);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.tb-btn:active { box-shadow: var(--sunken); }
+
+.win-body { padding: 10px 10px 8px; }
+
+/* Scrolling windows (max-height: in a desktop file) and ``` boxes (```120), with a retro scrollbar */
+.scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* Firefox can't draw the retro scrollbar below, so just recolor it there */
+@supports not selector(::-webkit-scrollbar) {
+  .scroll { scrollbar-color: var(--shadow) var(--light); }
+}
+.scroll::-webkit-scrollbar { width: 16px; }
+.scroll::-webkit-scrollbar-track {
+  background: repeating-conic-gradient(var(--face) 0 25%, var(--light) 0 50%) 0 0 / 2px 2px;
+}
+.scroll::-webkit-scrollbar-thumb {
+  background: var(--face);
+  box-shadow: var(--raised);
+}
+.scroll::-webkit-scrollbar-button:single-button {
+  display: block;
+  height: 16px;
+  background: var(--face) no-repeat center / 8px 8px;
+  box-shadow: var(--raised);
+}
+.scroll::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 2 7 6H1z' fill='%2314183a'/%3E%3C/svg%3E");
+}
+.scroll::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1 2h6L4 6z' fill='%2314183a'/%3E%3C/svg%3E");
+}
+.scroll::-webkit-scrollbar-button:active { box-shadow: var(--sunken); }
+/* Scrolling ``` boxes: slimmer bar, and no sideways scrolling */
+.win-body pre.mono.scroll { overflow-x: hidden; padding-right: 2px; }
+pre.mono.scroll::-webkit-scrollbar { width: 12px; }
+pre.mono.scroll::-webkit-scrollbar-button:single-button { height: 12px; background-size: 6px 6px; }
+.win-body h2 {
+  font-family: var(--font-px); /* big titles (big-title: yes) use Pixelify Sans */
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.05;
+  color: var(--title-a);
+  margin-bottom: 6px;
+}
+.win-body h3 {
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: 23px;
+  line-height: 1.15;
+  color: var(--title-a);
+}
+.when { font-size: 11px; color: #5d5a52; margin: 2px 0 6px; }
+.win-body h3.sub { margin-top: 10px; }
+.bullets { list-style: square; padding-left: 18px; }
+/* ``` boxes in window text: spacing kept exactly, monospace so columns line up */
+.win-body pre.mono {
+  margin: 6px 0;
+  padding: 6px 8px;
+  overflow-x: auto;
+  background: var(--light);
+  box-shadow: var(--sunken);
+  font-family: var(--font-title);
+  font-size: 17px;
+  line-height: 1.2;
+  white-space: pre;
+}
+/* "[text](#id)" links inside window text open windows, but should look like links */
+.win-body p button, .win-body li button, .statusbar button { padding: 0; border: none; background: none; color: var(--title-b); font: inherit; text-decoration: underline; cursor: pointer; }
+.win-body p + p { margin-top: 6px; }
+
+.statusbar {
+  display: flex;
+  gap: 3px;
+  margin-top: 2px;
+}
+.statusbar span {
+  flex: 1;
+  padding: 1px 6px;
+  font-size: 11px;
+  box-shadow: inset -1px -1px var(--light), inset 1px 1px var(--shadow);
+}
+
+/* image slot: drop a file at the path in data-src */
+.shot {
+  position: relative;
+  height: var(--h, 140px);
+  margin-bottom: 8px;
+  box-shadow: var(--sunken);
+  padding: 2px;
+  background: var(--light);
+}
+.shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Positioned pictures: image-x/image-y pick which point of the picture sits at the
+   frame's bottom edge; image-pop lets it rise that many px above the frame */
+.shot.placed { margin-top: var(--pop); }
+.shot.placed .shot-clip {
+  position: absolute;
+  inset: 2px;
+  clip-path: inset(calc(-1 * var(--pop) - 2px) 0 0 0);
+}
+.shot.placed img {
+  position: absolute;
+  left: var(--img-x);
+  top: 100%;
+  width: var(--img-w);
+  height: auto;
+  max-width: none;
+  object-fit: initial;
+  transform: translate(-50%, calc(-1 * var(--img-y)));
+  pointer-events: none;
+}
+.shot.empty img { display: none; }
+.shot:not(.empty), .g-slides.has { cursor: help; }
+
+/* photo viewer */
+.viewer-pic {
+  margin-bottom: 10px;
+  padding: 2px;
+  background: var(--light);
+  box-shadow: var(--sunken);
+}
+.viewer-pic img { display: block; width: 100%; max-height: 60vh; object-fit: contain; }
+.shot.empty {
+  background:
+    repeating-linear-gradient(45deg, rgba(31, 63, 180, 0.08) 0 6px, transparent 6px 12px),
+    var(--light);
+}
+.shot.empty::after {
+  content: "drop " attr(data-src);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-title);
+  font-size: 16px;
+  color: var(--title-b);
+}
+
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.tags li {
+  padding: 1px 6px;
+  font-size: 11px;
+  background: var(--face);
+  box-shadow: var(--raised);
+}
+
+/* explorer windows (folders) */
+.explorer {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 6px;
+  padding: 8px;
+  background: var(--light);
+  box-shadow: var(--sunken);
+}
+.explorer .icon { color: var(--ink); width: auto; text-decoration: none; }
+.explorer .icon:hover span { background: var(--title-a); color: var(--light); }
+
+/* cleanup log */
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stat {
+  padding: 10px 6px;
+  text-align: center;
+  background: var(--light);
+  box-shadow: var(--sunken);
+}
+.stat b { display: block; font-family: var(--font-title); font-weight: 400; font-size: 46px; line-height: 1; color: var(--title-a); }
+.stat span { font-size: 11px; }
+
+.btn {
+  display: inline-block;
+  min-width: 76px;
+  padding: 4px 12px;
+  background: var(--face);
+  border: none;
+  box-shadow: var(--raised);
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:active { box-shadow: var(--sunken); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+/* ============ Sidebar + gadgets ============ */
+.sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 38px;
+  width: var(--side-w);
+  padding: 8px 14px 16px;
+  background: linear-gradient(180deg, rgba(12, 28, 92, 0.6), rgba(12, 28, 92, 0.35)), var(--desk);
+  border-left: 1px solid rgba(255, 253, 247, 0.28);
+  box-shadow: inset 1px 0 rgba(255, 253, 247, 0.1);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.side-head { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.side-btn {
+  width: 24px;
+  height: 20px;
+  border: 1px solid rgba(255, 253, 247, 0.4);
+  border-radius: 3px;
+  background: rgba(255, 253, 247, 0.08);
+  color: var(--light);
+  font-family: var(--font-title);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.side-btn:hover { background: rgba(255, 253, 247, 0.2); }
+.gadget-list { display: flex; flex-direction: column; gap: 16px; }
+.gadget { position: relative; }
+.gadget[hidden] { display: none; }
+.gadget-x {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  display: none;
+  place-items: center;
+  border: 1px solid var(--dark);
+  border-radius: 50%;
+  background: var(--face);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.gadget:hover .gadget-x, .gadget:focus-within .gadget-x { display: grid; }
+.g-card { border-radius: 8px; box-shadow: 0 4px 12px rgba(5, 10, 40, 0.45); }
+
+.g-clock svg { display: block; width: 140px; height: 140px; margin: 0 auto; filter: drop-shadow(0 4px 8px rgba(5, 10, 40, 0.5)); }
+
+.g-cal { background: var(--light); padding: 8px; font-size: 10px; }
+.cal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; color: var(--title-a); }
+.cal-head b { font-family: var(--font-title); font-weight: 400; font-size: 46px; line-height: 1; color: var(--red); }
+.cal-head span { line-height: 1.25; font-size: 11px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 1px; }
+.cal-grid i { font-style: normal; font-weight: bold; color: var(--title-b); }
+.cal-grid .today { background: var(--title-a); color: var(--light); border-radius: 2px; }
+.cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  color: var(--title-a);
+  font-size: 11px;
+  font-weight: bold;
+}
+.cal-nav button {
+  padding: 0 6px;
+  border: none;
+  background: none;
+  color: var(--title-b);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.cal-nav button:hover { color: var(--red); }
+.cal-grid span, .cal-grid button { position: relative; display: block; }
+.cal-grid button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.cal-grid .has-event { color: var(--red); font-weight: bold; }
+.cal-grid .has-event::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--red);
+}
+.cal-grid .has-event:hover { background: rgba(239, 68, 68, 0.12); border-radius: 2px; }
+.cal-grid .today.has-event { color: var(--light); }
+
+.g-meter {
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 4px 6px;
+  background: linear-gradient(180deg, #22264a, var(--title-a));
+  border: 1px solid rgba(255, 253, 247, 0.25);
+  color: var(--light);
+  text-align: center;
+  font-size: 10px;
+}
+.g-meter svg { width: 66px; height: 66px; display: block; }
+.g-meter b { font-family: var(--font-title); font-weight: 400; font-size: 20px; }
+.g-meter .needle { transform-origin: 30px 30px; transition: transform 0.6s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.g-meter.hot [data-val=lag] { color: #ff8a8a; }
+
+/* lagging: show the "working" cursor everywhere */
+body.busy, body.busy * { cursor: progress !important; }
+
+.g-slides {
+  position: relative;
+  height: 120px;
+  overflow: hidden;
+  background: #0c0e1f;
+  border: 3px solid var(--dark);
+}
+.g-slides img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.g-slides img.show { opacity: 1; }
+.slides-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  text-align: center;
+  font-family: var(--font-title);
+  font-size: 16px;
+  color: #7fa0ff;
+}
+.g-slides.has .slides-empty { display: none; }
+
+.g-feed { background: var(--title-a); color: var(--light); padding: 8px 10px; font-size: 11px; border: 1px solid rgba(255, 253, 247, 0.25); }
+.g-feed h4 { font-family: var(--font-title); font-size: 17px; margin-bottom: 4px; }
+.g-feed li { padding: 4px 0; border-top: 1px dotted rgba(255, 253, 247, 0.3); line-height: 1.3; }
+.g-feed small { display: block; color: #9fb4ff; }
+
+.g-puzzle {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 4px;
+  aspect-ratio: 1;
+  background: var(--dark);
+}
+.g-puzzle button {
+  border: none;
+  background-image: url(favicon.ico);
+  background-size: 300% 300%;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+.g-puzzle button.blank { background: transparent; cursor: default; }
+.g-puzzle.solved { box-shadow: 0 0 0 2px var(--red), 0 4px 12px rgba(5, 10, 40, 0.45); }
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 8px;
+  background: var(--light);
+  box-shadow: var(--sunken);
+}
+.g-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  background: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-size: 12px;
+}
+.g-tile svg { width: 44px; height: 44px; shape-rendering: crispEdges; }
+.g-tile:hover { border-color: var(--shadow); }
+.g-tile.on { background: rgba(47, 84, 214, 0.14); border-color: var(--title-b); }
+.g-tile.on span::after { content: " ✓"; color: var(--title-b); }
+
+/* ============ Taskbar ============ */
+.taskbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 38px;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--face);
+  box-shadow: inset 0 1px var(--light), inset 0 2px var(--face);
+  border-top: 1px solid var(--face);
+  z-index: 9000;
+}
+.start-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 8px;
+  background: var(--face);
+  border: none;
+  box-shadow: var(--raised);
+  font-family: var(--font-px);
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+.start-btn img { width: 20px; height: 20px; }
+.start-btn[aria-expanded="true"] { box-shadow: var(--sunken); }
+
+.tasks { flex: 1; display: flex; gap: 4px; min-width: 0; overflow: hidden; }
+.task {
+  flex: 0 1 160px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  background: var(--face);
+  border: none;
+  box-shadow: var(--raised);
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.task.active {
+  box-shadow: var(--sunken);
+  background: repeating-conic-gradient(var(--face) 0 25%, var(--light) 0 50%) 0 0 / 2px 2px;
+  font-weight: bold;
+}
+.tray {
+  height: 28px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: inset -1px -1px var(--light), inset 1px 1px var(--shadow);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.tray-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 6px var(--red); }
+
+.start-menu {
+  position: fixed;
+  left: 4px;
+  bottom: 38px;
+  z-index: 9001;
+  display: flex;
+  width: 230px;
+  padding: 3px;
+  background: var(--face);
+  box-shadow: var(--raised);
+}
+.start-menu[hidden] { display: none; }
+.start-band {
+  width: 26px;
+  background: linear-gradient(0deg, var(--title-a), var(--title-b));
+  color: var(--light);
+  font-family: var(--font-px);
+  font-weight: 700;
+  font-size: 18px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  padding: 8px 0;
+}
+.start-band b { color: var(--face); opacity: 0.6; }
+.start-menu ul { flex: 1; padding: 2px 0; }
+.start-menu li > * {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  background: none;
+  border: none;
+  color: var(--ink);
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+}
+.start-menu li > *:hover { background: var(--title-a); color: var(--light); }
+.start-menu svg { width: 22px; height: 22px; shape-rendering: crispEdges; }
+.start-menu hr { border: none; border-top: 1px solid var(--shadow); border-bottom: 1px solid var(--light); margin: 3px 4px; }
+
+/* ============ Phones: stack the windows ============ */
+@media (max-width: 760px) {
+  body { overflow: auto; }
+  .desktop { position: static; min-height: 100vh; padding: 14px 16px 60px; overflow: visible; }
+  .icons { position: static; flex-direction: row; flex-wrap: wrap; justify-content: center; margin-bottom: 16px; }
+  .icon { width: 74px; }
+  .win { position: relative; left: auto !important; top: auto !important; width: 100%; max-width: none; margin-bottom: 18px; }
+  .titlebar { cursor: default; }
+  .badge { position: relative; right: auto; bottom: auto; margin: 10px auto 0; }
+  .tray .tray-text { display: none; }
+  .tasks { visibility: hidden; }
+  .sidebar { position: static; width: auto; padding: 16px 16px 60px; border-left: none; overflow: visible; }
+  .gadget-list { max-width: 260px; margin: 0 auto; }
+  .gadget-x { display: grid; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge svg { animation: none; }
+}
+</style>
 </head>
 <body>
 
-<canvas id="starfield"></canvas>
-<div class="nebula nebula-1"></div>
-<div class="nebula nebula-2"></div>
+<!-- Pixel icons, reused by desktop, folders, start menu and title bars -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-doc" viewBox="0 0 16 16"><path fill="#fffdf7" d="M3 1h7l3 3v11H3z"/><path fill="#1b1d33" d="M3 1h7v1H3zM2 1h1v15H2zM3 15h10v1H3zM13 4h1v12h-1zM10 1h1v3h3v1h-4z"/><path fill="#2f54d6" d="M5 7h6v1H5zM5 9h6v1H5zM5 11h4v1H5z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 16 16"><path fill="#f5f0e4" d="M1 2h5v2H1zM6 3h1v1H6zM1 4h14v8H1z"/><path fill="#1b1d33" d="M1 1h5v1H1zM6 2h1v1H6zM7 3h8v1H7zM0 2h1v10H0zM15 4h1v8h-1zM0 12h16v1H0z"/><path fill="#d9d0b8" d="M1 11h14v1H1z"/><path fill="#2f54d6" d="M1 5h14v1H1z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 16 16"><path fill="#1b1d33" d="M2 2h12v12H2z"/><path fill="#0c1c5c" d="M3 3h10v10H3z"/><path fill="#f5f0e4" d="M7 4h2v2H7zM4 6h8v1H4zM5 7h6v1H5zM6 8h4v1H6zM5 9h6v1H5zM5 10h2v1H5zM9 10h2v1H9zM4 11h2v1H4zM10 11h2v1h-2z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 16 16"><path fill="#1b1d33" d="M0 3h16v11H0z"/><path fill="#fffdf7" d="M1 4h14v9H1z"/><path fill="#2f54d6" d="M2 5h1v1h1v1h1v1h1v1h4V8h1V7h1V6h1V5h1v1h-1v1h-1v1h-1v1h-1v1H6V9H5V8H4V7H3V6H2z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 16 16"><path fill="#1b1d33" d="M3 3h10v1H3zM6 1h4v2H6zM4 4h8v11H4z"/><path fill="#f5f0e4" d="M5 5h6v9H5z"/><path fill="#2f54d6" d="M6 6h1v7H6zM9 6h1v7H9z"/><path fill="#ef4444" d="M11 0h4v4h-4z" opacity=".9"/></symbol>
+  <symbol id="i-game" viewBox="0 0 16 16"><path fill="#1b1d33" d="M2 5h12v1h1v6h-1v1H2v-1H1V6h1z"/><path fill="#f5f0e4" d="M2 6h12v6H2z"/><path fill="#2f54d6" d="M4 8h1V7h1v1h1v1H6v1H5V9H4z"/><path fill="#ef4444" d="M11 7h1v1h-1zM10 9h1v1h-1z"/></symbol>
+  <symbol id="i-vr" viewBox="0 0 16 16"><path fill="#1b1d33" d="M1 5h14v7H9l-1-2-1 2H1z"/><path fill="#2f54d6" d="M2 6h5v3H2zM9 6h5v3H9z"/><path fill="#f5f0e4" d="M3 7h2v1H3zM10 7h2v1h-2z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 16 16"><path fill="#1b1d33" d="M1 1h14v14H1z"/><path fill="#fffdf7" d="M2 2h12v12H2z"/><path fill="#2f54d6" d="M4 9h2v4H4zM7 6h2v7H7z"/><path fill="#ef4444" d="M10 4h2v9h-2z"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 16 16"><path fill="#1b1d33" d="M8 1l6 3v8l-6 3-6-3V4z"/><path fill="#f5f0e4" d="M8 2l5 2.5L8 7 3 4.5z"/><path fill="#2f54d6" d="M3 5.5l4.5 2.2v6L3 11.5z"/><path fill="#7fa0ff" d="M13 5.5l-4.5 2.2v6l4.5-2.2z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#1b1d33"/><circle cx="8" cy="8" r="6.5" fill="#fffdf7"/><path fill="#1b1d33" d="M7 3h2v5H7zM8 7h4v2H8z"/><path fill="#ef4444" d="M8 9h1v3H8z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 16 16"><path fill="#1b1d33" d="M1 2h14v13H1z"/><path fill="#fffdf7" d="M2 6h12v8H2z"/><path fill="#2f54d6" d="M2 3h12v3H2z"/><path fill="#1b1d33" d="M4 1h1v3H4zM11 1h1v3h-1z"/><path fill="#a39d8c" d="M4 8h1v1H4zM6 8h1v1H6zM4 11h1v1H4zM6 11h1v1H6z"/><path fill="#ef4444" d="M9 9h3v3H9z"/></symbol>
+  <symbol id="i-meter" viewBox="0 0 16 16"><circle cx="4.5" cy="9" r="4.5" fill="#1b1d33"/><circle cx="11.5" cy="9" r="4.5" fill="#1b1d33"/><circle cx="4.5" cy="9" r="3.5" fill="#fffdf7"/><circle cx="11.5" cy="9" r="3.5" fill="#fffdf7"/><path fill="#ef4444" d="M4 6h1v3H4zM11 9h3v1h-3z"/></symbol>
+  <symbol id="i-slides" viewBox="0 0 16 16"><path fill="#1b1d33" d="M1 2h14v12H1z"/><path fill="#7fa0ff" d="M2 3h12v10H2z"/><path fill="#f5f0e4" d="M2 10l4-4 3 3 2-2 3 3v3H2z"/><path fill="#fffdf7" d="M11 4h2v2h-2z"/></symbol>
+  <symbol id="i-feed" viewBox="0 0 16 16"><path fill="#1b1d33" d="M1 1h14v14H1z"/><path fill="#0c1c5c" d="M2 2h12v12H2z"/><path fill="#f5f0e4" d="M3 4h10v1H3zM3 7h8v1H3zM3 10h9v1H3z"/><path fill="#ef4444" d="M3 12h2v1H3z"/></symbol>
+  <symbol id="i-puzzle" viewBox="0 0 16 16"><path fill="#1b1d33" d="M1 1h14v14H1z"/><path fill="#2f54d6" d="M2 2h4v4H2zM10 2h4v4h-4zM6 6h4v4H6zM2 10h4v4H2zM10 10h4v4h-4z"/><path fill="#f5f0e4" d="M6 2h4v4H6zM2 6h4v4H2zM10 6h4v4h-4zM6 10h4v4H6z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 16 16"><path fill="#1b1d33" d="M1 1h14v14H1z"/><path fill="#f5f0e4" d="M2 2h12v12H2z"/><path fill="#2f54d6" d="M5 5h6v1H6v5H5zM7 7h4v4H7z"/></symbol>
+</svg>
 
-<div id="progress-bar"></div>
+<div class="desktop" id="desktop">
 
-<header class="nav-wrap">
-  <nav class="nav">
-    <a href="#home" class="logo"><img class="logo-icon" src="favicon.ico" alt="" width="28" height="28">Sir<span>Dags</span></a>
-    <div class="nav-right">
-      <button id="theme-toggle" class="theme-toggle" style="display: none;" aria-label="Toggle light/dark theme">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12h2.5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
-      </button>
-      <ul class="nav-links" id="nav-links">
-        <li><a href="#home" data-nav>Home</a></li>
-        <li><a href="#experience" data-nav>Experience</a></li>
-        <li><a href="#projects" data-nav>Projects</a></li>
-        <li><a href="#skills" data-nav>Skills</a></li>
-        <li><a href="#certifications" data-nav>Certifications</a></li>
-        <li><a href="#contact" data-nav>Contact</a></li>
-      </ul>
-      <button id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </nav>
-</header>
+  <!-- Desktop icons and windows are built from the files in desktop/ (see desktop/_template.md) -->
+  <div class="icons" id="icons"></div>
 
-<main>
-
-  <!-- ============ HOME ============ -->
-  <section id="home" class="section hero">
-    <div class="sunny-bg" aria-hidden="true">
-      <div class="sun"></div>
-      <div class="cloud cloud-1"></div>
-      <div class="cloud cloud-2"></div>
-      <div class="cloud cloud-3"></div>
-      <div class="grass"></div>
-      <div class="garden">
-        <span class="bush"></span>
-        <span class="bush"></span>
-        <span class="flower f1"></span>
-        <span class="flower f2"></span>
-        <span class="flower f3"></span>
-        <span class="flower f4"></span>
-      </div>
-    </div>
-    <svg class="glitch-line" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="glitchGradient" gradientUnits="userSpaceOnUse" x1="-50" y1="0" x2="1150" y2="640">
-          <stop offset="0%" stop-color="#ef4444" stop-opacity="0.2"/>
-          <stop offset="65%" stop-color="#ef4444" stop-opacity="0.55"/>
-          <stop offset="88%" stop-color="#fff1f0" stop-opacity="1"/>
-        </linearGradient>
-      </defs>
-      <path id="glitchPath" d="M -50 0 C 150 480, 700 500, 1150 640" />
-      <g id="cometHeadGroup">
-        <circle id="cometGlow" class="comet-glow" cx="1150" cy="640" r="16"/>
-        <circle id="cometHead" class="comet-head" cx="1150" cy="640" r="7"/>
-      </g>
-      <g class="glitch-sparkles">
-        <circle class="twinkle t1" cx="905" cy="530" r="1.3"/>
-        <circle class="twinkle t2" cx="875" cy="566" r="1"/>
-        <circle class="twinkle t3" cx="922" cy="500" r="1.5"/>
-        <circle class="twinkle t4" cx="848" cy="540" r="1.1"/>
-        <circle class="twinkle t5" cx="892" cy="602" r="0.9"/>
-        <circle class="twinkle t6" cx="945" cy="492" r="1.2"/>
-        <circle class="twinkle t7" cx="818" cy="518" r="1"/>
-        <circle class="twinkle t8" cx="962" cy="605" r="1.4"/>
-        <circle class="twinkle t9" cx="832" cy="582" r="0.8"/>
-        <circle class="twinkle t10" cx="705" cy="425" r="1"/>
-        <circle class="twinkle t11" cx="595" cy="375" r="0.9"/>
-        <circle class="twinkle t12" cx="440" cy="265" r="1.1"/>
-      </g>
+  <div class="badge" aria-hidden="true">
+    <svg viewBox="0 0 128 128">
+      <defs><path id="badge-circle" d="M64 64m-50 0a50 50 0 1 1 100 0a50 50 0 1 1-100 0"/></defs>
+      <text><textPath href="#badge-circle">SIR DAGS ✦ DESIGNER ✦ CODER ✦ </textPath></text>
     </svg>
-    <p class="eyebrow mono">// mission: keep things moving no matter what.</p>
-    <h1 class="hero-title">
-      Hi, I'm <span class="gradient-text">Sir Dags</span><span class="hero-realname">(Laura Webb)</span>
-    </h1>
-    <p class="hero-subtitle mono">
-      <span id="typed"></span><span class="cursor">|</span>
-    </p>
-    <p class="hero-desc">
-      I walk a fine line between doing a lot 
-      <span class="accent">and doing too much</span>,
-     but everything needs to keep moving.
-    </p>
-    <div class="hero-cta">
-      <a href="#projects" class="btn btn-primary">View Projects</a>
-      <a href="#contact" class="btn btn-ghost">Get In Touch</a>
-    </div>
-  </section>
-
-  <div class="underground">
-    <!-- ============ EXPERIENCE ============ -->
-    <section id="experience" class="section">
-    <div class="zone-decor zone-entrance" aria-hidden="true">
-      <div class="pole pole-left"></div>
-      <div class="pole pole-right"></div>
-    </div>
-    <h2 class="section-title"><span class="section-num">01</span> Experience</h2>
-    <p class="section-sub">A flight log of where I've been so far.</p>
-
-    <div class="timeline">
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <div class="timeline-content">
-          <span class="timeline-date mono">Nov 2025 - Present <span class="timeline-duration">(8 months)</span></span>
-          <h3>Executive Assistant, QA Engineer &amp; XR Developer @ <a class="org-link" href="https://tworobots.com/about-us/" target="_blank" rel="noopener noreferrer">Two Robots Studios</a></h3>
-          <p>Wear a lot of hats at this indie game studio: coordinating a 9-person team, building the game client and backend, shipping gameplay systems, testing and bug-hunting, prototyping XR/VR features in Godot, running the Steam page and Discord, and voicing Scavenger in Two Robots: Unleashed.</p>
-        </div>
-        <div class="exp-skills">
-          <button type="button" class="exp-skills-btn mono">Skills</button>
-          <ul class="exp-skills-pop" aria-label="Skills used in this role">
-            <li class="skill-tag">Go</li>
-            <li class="skill-tag">Godot</li>
-            <li class="skill-tag">Instagram</li>
-            <li class="skill-tag">Video Editing</li>
-            <li class="skill-tag">Steamworks</li>
-            <li class="skill-tag">Oculus</li>
-            <li class="skill-tag">Extended Reality</li>
-            <li class="skill-tag">Virtual Reality</li>
-            <li class="skill-tag">Augmented Reality</li>
-            <li class="skill-tag">Live2D</li>
-            <li class="skill-tag">GitHub</li>
-            <li class="skill-tag">Quality Assurance</li>
-            <li class="skill-tag">Photoshop</li>
-            <li class="skill-tag">Social Media Management</li>
-            <li class="skill-tag">Voice Acting</li>
-          </ul>
-        </div>
-      </div>
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <div class="timeline-content">
-          <span class="timeline-date mono">Aug 2024 - Dec 2025 <span class="timeline-duration">(1 year 4 months)</span></span>
-          <h3>Debate Judge @ National Speech &amp; Debate Association</h3>
-          <p>Evaluated Lincoln-Douglas and other competitive debate rounds across Dallas-area tournaments, giving students structured feedback on argumentation, evidence, and delivery.</p>
-        </div>
-        <div class="exp-skills">
-          <button type="button" class="exp-skills-btn mono">Skills</button>
-          <ul class="exp-skills-pop" aria-label="Skills used in this role">
-            <li class="skill-tag">Active Listening</li>
-            <li class="skill-tag">Flowing</li>
-            <li class="skill-tag">Lincoln-Douglas Debate</li>
-            <li class="skill-tag">Congressional Debate</li>
-            <li class="skill-tag">Constructive Feedback</li>
-            <li class="skill-tag">Impartial Decision-Making</li>
-          </ul>
-        </div>
-      </div>
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <div class="timeline-content">
-          <span class="timeline-date mono">Jun 2024 <span class="timeline-duration">(1 month)</span></span>
-          <h3>Teaching Assistant @ <a class="org-link" href="https://www.tamuct.edu/academics/college-of-business-administration/cybersecurity-innovation/" target="_blank" rel="noopener noreferrer">Texas A&amp;M University, Central Texas</a></h3>
-          <p>Led workshops on cybersecurity fundamentals and safe online practices for middle and high schoolers, and helped students debug Python and C++ while mentoring their project presentations.</p>
-        </div>
-        <div class="exp-skills">
-          <button type="button" class="exp-skills-btn mono">Skills</button>
-          <ul class="exp-skills-pop" aria-label="Skills used in this role">
-            <li class="skill-tag">C++</li>
-            <li class="skill-tag">GDB Online</li>
-            <li class="skill-tag">Curriculum Support</li>
-            <li class="skill-tag">One-on-One Instruction</li>
-            <li class="skill-tag">Progress Tracking</li>
-            <li class="skill-tag">Session Planning</li>
-            <li class="skill-tag">Discussion Facilitation</li>
-            <li class="skill-tag">Student Feedback</li>
-          </ul>
-        </div>
-      </div>
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <div class="timeline-content">
-          <span class="timeline-date mono">Oct 2023 - Jan 2024 <span class="timeline-duration">(3 months)</span></span>
-          <h3>VR Development Intern @ <a class="org-link" href="https://mi-lab.io" target="_blank" rel="noopener noreferrer">Multimodal Lab, UT Dallas</a></h3>
-          <p>Built immersive VR environments in Unity with advanced hand tracking, integrating them into interdisciplinary research workflows to improve experimental data collection.</p>
-        </div>
-        <div class="exp-skills">
-          <button type="button" class="exp-skills-btn mono">Skills</button>
-          <ul class="exp-skills-pop" aria-label="Skills used in this role">
-            <li class="skill-tag">Unity</li>
-            <li class="skill-tag">C#</li>
-            <li class="skill-tag">XR Interaction Toolkit</li>
-            <li class="skill-tag">VR Design</li>
-            <li class="skill-tag">VR Optimization</li>
-            <li class="skill-tag">UX Design</li>
-            <li class="skill-tag">UI Design</li>
-          </ul>
-        </div>
-      </div>
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <div class="timeline-content">
-          <span class="timeline-date mono">May 2023 - Oct 2023 <span class="timeline-duration">(5 months)</span></span>
-          <h3>Undergraduate Researcher @ <a class="org-link" href="https://bpb-us-e2.wpmucdn.com/sites.utdallas.edu/dist/8/1471/files/2024/01/Abstract-Program-2023-208781224f9d2656.pdf" target="_blank" rel="noopener noreferrer">Clark Summer Research Program, UT Dallas (109)</a></h3>
-          <p>Worked with Dr. Neeraj Mittal on concurrent matrix multiplication in multicore systems, built a multithreaded Java application to cut computation time, and engineered an RFID data collection system with Arduino. Presented findings to 80+ attendees.</p>
-        </div>
-      </div>
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <div class="timeline-content">
-          <span class="timeline-date mono">Jun 2022 - May 2023 <span class="timeline-duration">(11 months)</span></span>
-          <h3>Cybersecurity &amp; ML Research Intern @ <a class="org-link" href="https://www.tamuct.edu/academics/college-of-business-administration/cybersecurity-innovation/" target="_blank" rel="noopener noreferrer">Texas A&amp;M University, Central Texas</a></h3>
-          <p>Prototyped machine learning models for cyberattack and threat detection, hitting up to 99% accuracy across datasets, and co-authored a research paper on the methodology.</p>
-        </div>
-        <div class="exp-skills">
-          <button type="button" class="exp-skills-btn mono">Skills</button>
-          <ul class="exp-skills-pop" aria-label="Skills used in this role">
-            <li class="skill-tag">Jupyter Notebook</li>
-            <li class="skill-tag">CNN</li>
-            <li class="skill-tag">KNN</li>
-            <li class="skill-tag">ML Model Training</li>
-            <li class="skill-tag">Model Evaluation</li>
-            <li class="skill-tag">Classification</li>
-            <li class="skill-tag">Data Preprocessing</li>
-            <li class="skill-tag">Threat Detection</li>
-            <li class="skill-tag">Anomaly Detection</li>
-            <li class="skill-tag">Data Analysis</li>
-            <li class="skill-tag">Network Security</li>
-            <li class="skill-tag">Data Privacy &amp; Confidentiality</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ PROJECTS ============ -->
-  <section id="projects" class="section">
-    <div class="zone-decor zone-lab" aria-hidden="true">
-      <div class="lab-glow"></div>
-      <div class="pole pole-left"></div>
-      <div class="pole pole-right"></div>
-    </div>
-    <h2 class="section-title"><span class="section-num">02</span> Projects</h2>
-    <p class="section-sub">A few of the things I've built, from game systems to research. (Click on a card to check it out!)</p>
-
-    <div class="projects-grid">
-      <a class="project-card" href="https://www.linkedin.com/in/laura-pet-webb/overlay/Position/2705824938/treasury/?profileId=ACoAACRT64YBTIn3DA6tQK5kaKoThsozJ2eDb-g" target="_blank" rel="noopener noreferrer">
-        <div class="project-card-head">
-          <span class="project-name">PlanClan</span>
-        </div>
-        <p class="project-desc">A web app for group-focused calendar and task management, built from concept through development. Shared calendars, event timelines, and task tracking backed by Firebase auth and real-time sync.</p>
-        <div class="project-meta"><span class="lang-dot" style="background:#f1e05a"></span><span>JavaScript, Firebase</span></div>
-      </a>
-      <a class="project-card" href="https://sir-dags.itch.io/iron-will" target="_blank" rel="noopener noreferrer">
-        <div class="project-card-head">
-          <span class="project-name">Game Design Portfolio (Iron Will + others)</span>
-        </div>
-        <p class="project-desc">A collection of concept games built across Unity, Godot, and LOVE2D, with original gameplay mechanics, level designs, and interactive systems built from scratch.</p>
-        <div class="project-meta"><span class="lang-dot" style="background:#dea584"></span><span>C#, Go, GDScript, Lua</span></div>
-      </a>
-      <a class="project-card" href="https://www.linkedin.com/in/laura-pet-webb/overlay/Position/2231573992/treasury/?profileId=ACoAACRT64YBTIn3DA6tQK5kaKoThsozJ2eDb-g" target="_blank" rel="noopener noreferrer">
-        <div class="project-card-head">
-          <span class="project-name">Concurrent Matrix Multiplication</span>
-        </div>
-        <p class="project-desc">A multithreaded Java application for matrix multiplication in multicore systems, developed with Dr. Neeraj Mittal and presented to 80+ attendees at the UT Dallas Clark Scholar Program.</p>
-        <div class="project-meta"><span class="lang-dot" style="background:#b07219"></span><span>Java</span></div>
-      </a>
-      <a class="project-card" href="https://www.printables.com/@Sir_Dags_1971429" target="_blank" rel="noopener noreferrer">
-        <div class="project-card-head">
-          <span class="project-name">3D Modeling &amp; Printing</span>
-        </div>
-        <p class="project-desc">Custom 3D models designed for personal and project use, published and shared with over 100 downloads and likes.</p>
-        <div class="project-meta"><span class="lang-dot" style="background:#8b91ab"></span><span>Design</span></div>
-      </a>
-    </div>
-  </section>
-
-  <!-- ============ SKILLS ============ -->
-  <section id="skills" class="section">
-    <div class="zone-decor zone-transition" aria-hidden="true">
-      <div class="rock-edge rock-left"></div>
-      <div class="rock-edge rock-right"></div>
-    </div>
-    <h2 class="section-title"><span class="section-num">03</span> Skills</h2>
-    <p class="section-sub">Instruments on the control panel.</p>
-
-    <div class="skills-grid">
-      <span class="skill-tag">Python</span>
-      <span class="skill-tag">Java</span>
-      <span class="skill-tag">C++</span>
-      <span class="skill-tag">C#</span>
-      <span class="skill-tag">Go</span>
-      <span class="skill-tag">GDScript</span>
-      <span class="skill-tag">Lua</span>
-      <span class="skill-tag">JavaScript</span>
-      <span class="skill-tag">HTML/CSS</span>
-      <span class="skill-tag">Unity</span>
-      <span class="skill-tag">Godot</span>
-      <span class="skill-tag">LOVE2D</span>
-      <span class="skill-tag">Firebase</span>
-      <span class="skill-tag">Git</span>
-      <span class="skill-tag">Arduino</span>
-      <span class="skill-tag">Oculus SDK</span>
-      <span class="skill-tag">Live2D</span>
-      <span class="skill-tag">Linux</span>
-      <span class="skill-tag">TCP/IP</span>
-      <span class="skill-tag">Wireshark</span>
-      <span class="skill-tag">Adobe Creative Cloud</span>
-      <span class="skill-tag">Steamworks</span>
-    </div>
-  </section>
-
-  <!-- ============ CERTIFICATIONS ============ -->
-  <section id="certifications" class="section">
-    <div class="zone-decor zone-mine" aria-hidden="true">
-      <span class="ore ore-1"></span>
-      <span class="ore ore-2"></span>
-      <span class="ore ore-3"></span>
-    </div>
-    <h2 class="section-title"><span class="section-num">04</span> Certifications</h2>
-    <p class="section-sub">Badges earned along the way.</p>
-
-    <div class="skills-grid">
-      <span class="skill-tag">Adobe Certified Professional: Visual Design</span>
-      <span class="skill-tag">Adobe Certified Professional: Visual Effects &amp; Motion Graphics</span>
-      <span class="skill-tag">QA Engineer (Test Pro)</span>
-      <span class="skill-tag">IT Service Management Foundations (LinkedIn)</span>
-      <span class="skill-tag">IT Service Desk: Service Management (NASBA)</span>
-      <span class="skill-tag">Getting Started with Cybersecurity (IBM)</span>
-    </div>
-  </section>
-
-  <!-- ============ CONTACT ============ -->
-  <section id="contact" class="section contact-section">
-    <div class="zone-decor zone-core" aria-hidden="true">
-      <span class="ore ore-4"></span>
-    </div>
-    <h2 class="section-title"><span class="section-num">05</span> Contact</h2>
-    <p class="section-sub">Open a channel. I'm reachable at the coordinates below.</p>
-
-    <div class="contact-grid">
-      <a href="mailto:laura.pe.webb@gmail.com" class="contact-card">
-        <span class="contact-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M3.5 6.5 12 13l8.5-6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </span>
-        <span class="contact-label">Email</span>
-        <span class="contact-value mono">laura.pe.webb@gmail.com</span>
-      </a>
-      <a href="https://github.com/Sir-Dags" target="_blank" rel="noopener" class="contact-card">
-        <span class="contact-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.04-.72.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.02 11.02 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .3.21.66.8.55C20.21 21.38 23.5 17.08 23.5 12c0-6.35-5.15-11.5-11.5-11.5Z"/></svg>
-        </span>
-        <span class="contact-label">GitHub</span>
-        <span class="contact-value mono">@Sir-Dags</span>
-      </a>
-      <a href="https://www.linkedin.com/in/laura-pet-webb" target="_blank" rel="noopener" class="contact-card">
-        <span class="contact-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM2.98 9.5h4v12h-4v-12ZM9.98 9.5h3.8v1.64h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1v6.31h-4v-5.6c0-1.34-.02-3.06-1.87-3.06-1.87 0-2.16 1.46-2.16 2.96v5.7h-4v-12Z"/></svg>
-        </span>
-        <span class="contact-label">LinkedIn</span>
-        <span class="contact-value mono">/in/laura-pet-webb</span>
-      </a>
-    </div>
-    </section>
-
-    <div class="surface-light" aria-hidden="true"></div>
+    <img src="favicon.ico" alt="">
   </div>
 
-</main>
-
-<footer class="footer">
-  <p class="mono">Built with HTML, CSS & JS. Launched from <a href="https://github.com/Sir-Dags/Sir-Dags.github.io" target="_blank" rel="noopener">Sir-Dags.github.io</a></p>
-  <button id="back-to-top" aria-label="Back to top">↑</button>
-</footer>
-
-<aside id="impact-pop" class="impact-pop" aria-label="Cleanup stats">
-  <button type="button" class="impact-close" aria-label="Close">&times;</button>
-  <p class="impact-eyebrow mono"><span class="impact-dot"></span>Community cleanup</p>
-  <div class="impact-stats">
-    <div class="impact-stat">
-      <span class="impact-num">3</span>
-      <span class="impact-label">bags of trash collected</span>
+  <section class="win" id="oom" data-title="Out of memory" data-icon="i-meter" data-ram="0" style="--w:300px">
+    <div class="win-body">
+      <h3>Not enough memory</h3>
+      <p>Too many windows are open. Close a few (minimizing doesn't count) and try again.</p>
+      <div class="btn-row"><button class="btn" data-close="oom">OK</button></div>
     </div>
-    <div class="impact-stat">
-      <span class="impact-num">4.5</span>
-      <span class="impact-label">miles walked</span>
+  </section>
+
+  <section class="win" id="day" data-title="day.log" data-icon="i-cal" data-ram="4" style="--w:360px">
+    <div class="win-body"></div>
+  </section>
+
+  <section class="win" id="viewer" data-title="photo_viewer.exe" data-icon="i-slides" data-ram="8" style="--w:480px">
+    <div class="win-body"></div>
+  </section>
+
+  <section class="win" id="gadget-gallery" data-title="Gadgets" data-icon="i-clock" style="--w:340px">
+    <div class="win-body">
+      <p class="when">Click a gadget to add it to the sidebar. Click it again to take it off.</p>
+      <div class="gallery" id="gadget-grid"></div>
     </div>
+  </section>
+</div>
+
+<!-- Sidebar: gadgets are built in the script below -->
+<aside class="sidebar" aria-label="Gadgets">
+  <div class="side-head">
+    <button class="side-btn" data-open="gadget-gallery" aria-label="Add gadgets" title="Add gadgets">+</button>
   </div>
+  <div class="gadget-list" id="gadget-list"></div>
 </aside>
 
-<script src="js/main.js"></script>
+<!-- Start menu -->
+<nav class="start-menu" id="start-menu" hidden>
+  <div class="start-band">SIR DAGS</div>
+  <ul>
+    <li><button data-open="welcome"><svg><use href="#i-doc"/></svg>Welcome</button></li>
+    <li><button data-open="experience"><svg><use href="#i-folder"/></svg>Experience</button></li>
+    <li><button data-open="projects"><svg><use href="#i-folder"/></svg>Projects</button></li>
+    <li><button data-open="skills"><svg><use href="#i-star"/></svg>Skills</button></li>
+    <li><button data-open="contact"><svg><use href="#i-mail"/></svg>Contact</button></li>
+    <li><button data-open="gadget-gallery"><svg><use href="#i-clock"/></svg>Sidebar Gadgets</button></li>
+  </ul>
+</nav>
+
+<footer class="taskbar">
+  <button class="start-btn" id="start-btn" aria-expanded="false" aria-controls="start-menu"><img src="favicon.ico" alt="">Start</button>
+  <div class="tasks" id="tasks"></div>
+  <div class="tray" title="Community cleanup: 3 bags, 4.5 miles">
+    <span class="tray-dot"></span><span class="tray-text">3 bags · 4.5 mi</span>
+    <span id="clock">--:--</span>
+  </div>
+</footer>
+
+<script>
+// ============ Desktop files ============
+// Every icon and window comes from a file in desktop/ listed in desktop/files.json.
+// See desktop/_template.md for all the fields a file can have.
+const FILES_DIR = 'desktop/';
+const TYPE_ICONS = { text: 'doc', image: 'slides', folder: 'folder', link: 'link', stats: 'chart' };
+
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const yes = (v) => /^(yes|true|1)$/i.test(String(v ?? '').trim());
+const list = (v) => String(v ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+const pairs = (v) => list(v).map((p) => {
+  const i = p.indexOf('=');
+  return i < 0 ? [p, p] : [p.slice(0, i).trim(), p.slice(i + 1).trim()];
+});
+const iconOf = (f) => '#i-' + (f.icon || TYPE_ICONS[f.type] || 'doc');
+
+// "#id" opens a window; anything else is a normal link
+function linkTo(target, html, cls = '') {
+  const c = cls ? ` class="${cls}"` : '';
+  if (target.startsWith('#')) return `<button${c} data-open="${esc(target.slice(1))}">${html}</button>`;
+  const ext = /^https?:/.test(target) ? ' target="_blank" rel="noopener"' : '';
+  return `<a${c} href="${esc(target)}"${ext}>${html}</a>`;
+}
+
+function inline(text) {
+  return esc(text)
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/\*(.+?)\*/g, '<i>$1</i>')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, url) => linkTo(url.replace(/&amp;/g, '&'), label));
+}
+
+const tagsHtml = (items) => `<ul class="tags">${items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+
+// Small markdown: paragraphs (Enter = new line, blank line = new paragraph), ### headings,
+// - lists, "tags:" lines, ``` boxes that keep spacing, **bold**, *italics*, [links](url)
+function markdown(src) {
+  // ``` ... ``` blocks keep every space and line exactly as typed.
+  // A number after the opening ``` (e.g. ```90) makes the box scroll past that many px.
+  const parts = src.split(/```[ \t]*(\d*)[^\n]*\n?([\s\S]*?)```/);
+  let html = '';
+  for (let i = 0; i < parts.length; i += 3) {
+    html += markdownBlocks(parts[i]);
+    if (i + 2 < parts.length) {
+      const maxH = parseInt(parts[i + 1], 10);
+      const scroll = maxH > 0 ? ` scroll" style="max-height:${maxH}px` : '';
+      html += `<pre class="mono${scroll}">${esc(parts[i + 2].replace(/\n$/, ''))}</pre>`;
+    }
+  }
+  return html;
+}
+function markdownBlocks(src) {
+  return src.split(/\n\s*\n/).map((block) => {
+    const lines = block.trim().split('\n');
+    if (!lines[0]) return '';
+    if (/^#{1,3}\s/.test(lines[0])) return `<h3 class="sub">${inline(lines[0].replace(/^#+\s*/, ''))}</h3>`;
+    if (/^tags:/i.test(lines[0])) return tagsHtml(list(lines.join(' ').replace(/^tags:/i, '')));
+    if (lines.every((l) => /^\s*-\s/.test(l))) return `<ul class="bullets">${lines.map((l) => `<li>${inline(l.replace(/^\s*-\s/, ''))}</li>`).join('')}</ul>`;
+    return `<p>${inline(lines.join('\n')).replace(/\n/g, '<br>')}</p>`;
+  }).join('');
+}
+
+function parseFile(name, text) {
+  text = text.replace(/\r\n?/g, '\n');
+  const match = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  const meta = {};
+  (match ? match[1] : '').split('\n').forEach((line) => {
+    const t = line.trim();
+    if (!t || t.startsWith('#')) return;
+    const i = t.indexOf(':');
+    if (i > 0) meta[t.slice(0, i).trim().toLowerCase()] = t.slice(i + 1).trim();
+  });
+  const id = name.replace(/\.[^.]+$/, '').toLowerCase();
+  return { ...meta, id, type: (meta.type || 'text').toLowerCase(), body: (match ? match[2] : text).trim() };
+}
+
+function iconButton(f, cls = 'icon') {
+  const label = esc(f.label || f.file || f.title || f.id);
+  const inner = `<svg><use href="${iconOf(f)}"/></svg><span>${label}</span>`;
+  if (f.type === 'link') return linkTo(f.url || '#', inner, cls);
+  return `<button class="${cls}" data-open="${esc(f.id)}">${inner}</button>`;
+}
+
+function buildWindow(f, all) {
+  const win = document.createElement('section');
+  win.className = 'win';
+  win.id = f.id;
+  win.dataset.title = f.file || f.title || f.id;
+  win.dataset.icon = iconOf(f).slice(1);
+  if (f.x) win.dataset.x = f.x;
+  if (f.y) win.dataset.y = f.y;
+  if (f.ram) win.dataset.ram = f.ram;
+  if (yes(f.open)) win.setAttribute('data-open-on-load', '');
+  const width = f.width || (f.type === 'folder' ? 400 : f.type === 'image' ? 360 : 300);
+  win.style.setProperty('--w', width + 'px');
+
+  let body = '';
+  let status = f.status ? f.status.split('|').map((s) => s.trim()) : [];
+
+  if (f.type === 'folder') {
+    let kids = all.filter((c) => (c.folder || '').toLowerCase() === f.id);
+    // "sort: newest" / "sort: oldest" orders by each file's date (undated files go last)
+    const sort = String(f.sort || '').toLowerCase();
+    if (sort === 'newest' || sort === 'oldest') {
+      const latest = (c) => datesOf(c).sort().pop() || (sort === 'newest' ? '' : '9999');
+      kids = [...kids].sort((a, b) => (sort === 'newest' ? latest(b).localeCompare(latest(a)) : latest(a).localeCompare(latest(b))));
+    }
+    body = `<div class="explorer">${kids.map((c) => iconButton(c)).join('')}</div>`;
+    if (!status.length) {
+      status = [`${kids.length} object(s)` + (kids.some((c) => c.type === 'link') ? ' · links open in a new tab' : '')];
+    }
+  } else {
+    if (f.image) {
+      const h = f.height || (f.type === 'image' ? 260 : 140);
+      const img = `<img src="${esc(f.image)}" alt="${esc(f.title || '')}">`;
+      const placed = ['image-pop', 'image-size', 'image-x', 'image-y'].some((k) => f[k]);
+      if (placed) {
+        // Positioned picture (e.g. a cut-out character that pops out of the top of the frame)
+        const vars = [
+          `--h:${parseInt(h, 10)}px`,
+          `--pop:${parseInt(f['image-pop'], 10) || 0}px`,
+          `--img-w:${f['image-size'] ? parseInt(f['image-size'], 10) + 'px' : '100%'}`,
+          `--img-x:${parseFloat(f['image-x'] ?? 50)}%`,
+          `--img-y:${parseFloat(f['image-y'] ?? 100)}%`,
+        ].join(';');
+        body += `<figure class="shot placed" data-src="${esc(f.image)}" style="${vars}"><div class="shot-clip">${img}</div></figure>`;
+      } else {
+        body += `<figure class="shot" data-src="${esc(f.image)}" style="--h:${parseInt(h, 10)}px">${img}</figure>`;
+      }
+    }
+    if (f.title) body += yes(f['big-title']) ? `<h2>${inline(f.title)}</h2>` : `<h3>${inline(f.title)}</h3>`;
+    if (f.description) body += `<p class="when">${inline(f.description)}</p>`;
+    if (f.stats) {
+      body += `<div class="stats">${pairs(f.stats).map(([num, label]) => `<div class="stat"><b>${esc(num)}</b><span>${esc(label)}</span></div>`).join('')}</div>`;
+    }
+    if (f.body) body += markdown(f.body);
+    if (f.tags) body += tagsHtml(list(f.tags));
+    if (f.buttons) body += `<div class="btn-row">${pairs(f.buttons).map(([label, target]) => linkTo(target, esc(label), 'btn')).join('')}</div>`;
+  }
+
+  // "max-height: 300" = the window's content scrolls once it's taller than 300px
+  const maxH = parseInt(f['max-height'], 10);
+  const scroll = maxH > 0 ? ` scroll" style="max-height:${maxH}px` : '';
+  win.innerHTML = `<div class="win-body${scroll}">${body}</div>` +
+    (status.length ? `<div class="statusbar">${status.map((s) => `<span>${inline(s)}</span>`).join('')}</div>` : '');
+  return win;
+}
+
+// ============ Photo viewer ============
+// Shows a photo big, with its file's title, description and caption (or text)
+const photoInfo = {};
+// "date: 2026-11-29" (or several, comma-separated) -> ['2026-11-29']
+const datesOf = (f) => list(f.date).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d));
+
+// Clicking a calendar day: one file opens directly, several open a list
+function showDay(day, items) {
+  if (!items || !items.length || !window.openWindow) return;
+  if (items.length === 1) {
+    const f = items[0];
+    if (f.type === 'link') window.open(f.url, '_blank', 'noopener');
+    else window.openWindow(f.id);
+    return;
+  }
+  const [y, m, d] = day.split('-').map(Number);
+  const label = new Date(y, m - 1, d).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  const win = document.getElementById('day');
+  win.querySelector('.titlebar span').textContent = `${day}.log`;
+  win.querySelector('.win-body').innerHTML =
+    `<h3>${esc(label)}</h3><p class="when">${items.length} things on this day</p>` +
+    `<div class="explorer">${items.map((f) => iconButton(f)).join('')}</div>`;
+  window.openWindow('day');
+}
+
+function showPhoto(src, fromSlideShow) {
+  if (!src || !window.openWindow) return;
+  const f = photoInfo[src] || {};
+  const win = document.getElementById('viewer');
+  const name = src.split('/').pop();
+  win.querySelector('.titlebar span').textContent = name;
+  let html = `<figure class="viewer-pic"><img src="${esc(src)}" alt="${esc(f.title || name)}"></figure>`;
+  if (f.title) html += `<h3>${inline(f.title)}</h3>`;
+  if (f.description) html += `<p class="when">${inline(f.description)}</p>`;
+  const text = f.caption || f.body;
+  if (text) html += markdown(text);
+  // From the slide show, offer a way to the photo's own window
+  if (fromSlideShow && f.id && f.type !== 'link') {
+    html += `<div class="btn-row"><button class="btn" data-open="${esc(f.id)}">Open ${esc(f.file || f.title || f.id)}</button></div>`;
+  }
+  win.querySelector('.win-body').innerHTML = html;
+  window.openWindow('viewer');
+}
+
+async function loadDesktop() {
+  const desk = document.getElementById('desktop');
+  const icons = document.getElementById('icons');
+  const firstSystemWin = document.getElementById('oom');
+  try {
+    const res = await fetch(FILES_DIR + 'files.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`files.json: ${res.status}`);
+    const names = await res.json();
+    const files = (await Promise.all(names.map(async (name) => {
+      try {
+        const r = await fetch(FILES_DIR + name, { cache: 'no-cache' });
+        if (!r.ok) throw new Error(r.status);
+        return parseFile(name, await r.text());
+      } catch (e) {
+        console.warn(`Couldn't load ${FILES_DIR}${name}`, e);
+        return null;
+      }
+    }))).filter(Boolean);
+
+    files.filter((f) => yes(f.desktop)).forEach((f) => icons.insertAdjacentHTML('beforeend', iconButton(f)));
+    files.filter((f) => f.type !== 'link').forEach((f) => desk.insertBefore(buildWindow(f, files), firstSystemWin));
+
+    // Slide Show gadget: every file's image, unless the file says "slideshow: no"
+    window.slideImages = files
+      .filter((f) => f.image && !/^(no|false|0)$/i.test(String(f.slideshow ?? '').trim()))
+      .map((f) => f.image);
+    window.dispatchEvent(new Event('slides-ready'));
+
+    // Photo viewer looks up a photo's title/description/caption by its image path
+    files.forEach((f) => { if (f.image) photoInfo[f.image] = f; });
+
+    // Calendar gadget marks every file that has a "date:"
+    window.desktopFiles = files;
+    window.dispatchEvent(new Event('files-ready'));
+  } catch (e) {
+    console.error(e);
+    const err = buildWindow({
+      id: 'load-error', type: 'text', file: 'error.log', open: 'yes', x: '35', y: '20',
+      title: "Couldn't load the desktop files",
+      body: `Check that desktop/files.json exists and is valid JSON. The page also has to be opened through a web server (like GitHub Pages or http://localhost), not by double-clicking index.html.\n\n${e.message}`,
+    }, []);
+    desk.insertBefore(err, firstSystemWin);
+  }
+  startDesktop();
+}
+
+function startDesktop() {
+  const desk = document.getElementById('desktop');
+  const tasks = document.getElementById('tasks');
+  const wins = [...document.querySelectorAll('.win')];
+  const isPhone = () => window.matchMedia('(max-width: 760px)').matches;
+  let topZ = 10;
+  let cascade = 0;
+
+  // Build each window's title bar and taskbar button
+  wins.forEach((win) => {
+    const bar = document.createElement('div');
+    bar.className = 'titlebar';
+    bar.innerHTML =
+      `<svg width="16" height="16"><use href="#${win.dataset.icon}"/></svg>` +
+      `<span>${win.dataset.title}</span>` +
+      `<button class="tb-btn" data-act="min" aria-label="Minimize">_</button>` +
+      `<button class="tb-btn" data-act="close" aria-label="Close">×</button>`;
+    win.prepend(bar);
+
+    const task = document.createElement('button');
+    task.className = 'task';
+    task.textContent = win.dataset.title;
+    task.hidden = true;
+    task.addEventListener('click', () => act(() => {
+      if (!win.hidden && win.classList.contains('active')) minimize(win);
+      else focus(win);
+    }));
+    tasks.appendChild(task);
+    win._task = task;
+
+    bar.querySelector('[data-act=min]').addEventListener('click', () => act(() => minimize(win)));
+    bar.querySelector('[data-act=close]').addEventListener('click', () => act(() => close(win)));
+    win.addEventListener('pointerdown', () => focus(win));
+    drag(win, bar);
+
+    win.hidden = !win.hasAttribute('data-open-on-load');
+    if (!win.hidden) {
+      place(win);
+      task.hidden = false;
+    }
+  });
+
+  function place(win) {
+    if (win._placed) return;
+    win._placed = true;
+    const W = desk.clientWidth;
+    const H = desk.clientHeight;
+    let x, y;
+    if (win.dataset.x) {
+      x = (parseFloat(win.dataset.x) / 100) * W;
+      y = (parseFloat(win.dataset.y) / 100) * H;
+    } else {
+      // Not part of the starting collage: cascade near the middle
+      x = W * 0.3 + cascade * 26;
+      y = H * 0.12 + cascade * 26;
+      cascade = (cascade + 1) % 6;
+    }
+    win.style.left = Math.max(100, Math.min(x, W - win.offsetWidth - 10)) + 'px';
+    win.style.top = Math.max(8, Math.min(y, H - win.offsetHeight - 8)) + 'px';
+  }
+
+  function focus(win, scroll = true) {
+    win.hidden = false;
+    place(win);
+    win._task.hidden = false;
+    wins.forEach((w) => { w.classList.remove('active'); w._task.classList.remove('active'); });
+    win.classList.add('active');
+    win._task.classList.add('active');
+    win.style.zIndex = ++topZ;
+    if (scroll && isPhone()) win.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    reportRam();
+  }
+  function minimize(win) {
+    win.hidden = true;
+    win.classList.remove('active');
+    win._task.classList.remove('active');
+  }
+  function close(win) {
+    minimize(win);
+    win._task.hidden = true;
+    reportRam();
+  }
+
+  // ---- Memory: every open window (minimized too) uses RAM. Only closing frees it.
+  // Past LAG_START, every click waits a little; at 100% new windows won't open.
+  const RAM_TOTAL = 96;     // MB
+  const RAM_BASE = 12;      // the "system" itself
+  const LAG_START = 0.7;    // lag starts above 70% used
+  const LAG_MAX = 1500;     // ms of lag when memory is full
+  const ramCost = (win) => Number(win.dataset.ram ?? (win.querySelector('.shot') ? 9 : 6));
+  const isOpen = (win) => !win._task.hidden;
+  const ramUsed = () => wins.filter(isOpen).reduce((sum, w) => sum + ramCost(w), RAM_BASE);
+  function lagMs() {
+    const ratio = ramUsed() / RAM_TOTAL;
+    if (ratio <= LAG_START) return 0;
+    return Math.round(Math.min((ratio - LAG_START) / (1 - LAG_START), 1) * LAG_MAX);
+  }
+  function reportRam() {
+    window.ramState = { used: ramUsed(), total: RAM_TOTAL, lag: lagMs(), lagMax: LAG_MAX };
+    window.dispatchEvent(new CustomEvent('ram-change', { detail: window.ramState }));
+  }
+  let busy = false;
+  function act(fn) {
+    if (busy) return;
+    const delay = lagMs();
+    if (!delay) { fn(); return; }
+    busy = true;
+    document.body.classList.add('busy');
+    setTimeout(() => {
+      busy = false;
+      document.body.classList.remove('busy');
+      fn();
+    }, delay);
+  }
+  function open(win) {
+    if (!isOpen(win) && ramUsed() + ramCost(win) > RAM_TOTAL) focus(document.getElementById('oom'));
+    else focus(win);
+  }
+  // Lets code outside the desktop (like the photo viewer) open a window by id
+  window.openWindow = (id) => act(() => open(document.getElementById(id)));
+
+  // Clicking a photo in a window opens it in the photo viewer
+  desk.addEventListener('click', (e) => {
+    const shot = e.target.closest('.shot');
+    if (shot && !shot.classList.contains('empty') && !shot.closest('#viewer')) showPhoto(shot.dataset.src, false);
+  });
+
+  function drag(win, bar) {
+    let sx, sy, ox, oy;
+    bar.addEventListener('pointerdown', (e) => {
+      if (isPhone() || e.target.closest('.tb-btn')) return;
+      sx = e.clientX; sy = e.clientY;
+      ox = win.offsetLeft; oy = win.offsetTop;
+      bar.setPointerCapture(e.pointerId);
+      bar.style.cursor = 'grabbing';
+    });
+    bar.addEventListener('pointermove', (e) => {
+      if (!bar.hasPointerCapture(e.pointerId)) return;
+      const maxX = desk.clientWidth - 60;
+      const maxY = desk.clientHeight - 22;
+      win.style.left = Math.max(-win.offsetWidth + 60, Math.min(ox + e.clientX - sx, maxX)) + 'px';
+      win.style.top = Math.max(0, Math.min(oy + e.clientY - sy, maxY)) + 'px';
+    });
+    bar.addEventListener('pointerup', () => { bar.style.cursor = ''; });
+  }
+
+  // Anything with data-open opens (or focuses) that window
+  document.addEventListener('click', (e) => {
+    const closer = e.target.closest('[data-close]');
+    if (closer) close(document.getElementById(closer.dataset.close));
+    const opener = e.target.closest('[data-open]');
+    if (!opener) return;
+    closeStart();
+    act(() => open(document.getElementById(opener.dataset.open)));
+  });
+
+  // The first window marked "open: yes" (usually welcome.txt) starts on top
+  const firstOpen = document.getElementById('welcome') || document.querySelector('.win[data-open-on-load]');
+  if (firstOpen) focus(firstOpen, false);
+
+  // Start menu
+  const startBtn = document.getElementById('start-btn');
+  const startMenu = document.getElementById('start-menu');
+  function closeStart() { startMenu.hidden = true; startBtn.setAttribute('aria-expanded', 'false'); }
+  startBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    act(() => {
+      const show = startMenu.hidden;
+      startMenu.hidden = !show;
+      startBtn.setAttribute('aria-expanded', String(show));
+    });
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!startMenu.contains(e.target) && e.target !== startBtn && !startBtn.contains(e.target)) closeStart();
+  });
+
+  // Image slots show a "drop img/..." placeholder until the file exists
+  document.querySelectorAll('.shot img').forEach((img) => {
+    const shot = img.closest('.shot');
+    img.addEventListener('error', () => shot.classList.add('empty'));
+    img.addEventListener('load', () => shot.classList.remove('empty'));
+    if (img.complete && !img.naturalWidth) shot.classList.add('empty');
+  });
+
+  // Clock
+  const clock = document.getElementById('clock');
+  const tick = () => {
+    clock.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  };
+  tick();
+  setInterval(tick, 10000);
+}
+
+// ============ Sidebar gadgets ============
+(function gadgets() {
+  const CLEANUP = { bags: 3, miles: 4.5 };
+  // The Slide Show uses the images from the desktop files (add "slideshow: no" to a file
+  // to leave its image out). Add paths here for extra photos that have no window.
+  const EXTRA_SLIDES = [];
+  const STORE_KEY = 'sirdags-gadgets';
+
+  function card(cls) {
+    const el = document.createElement('div');
+    el.className = 'g-card ' + cls;
+    return el;
+  }
+
+  function clock() {
+    const el = document.createElement('div');
+    el.className = 'g-clock';
+    const ticks = Array.from({ length: 12 }, (_, i) =>
+      `<rect x="49" y="9" width="2" height="${i % 3 ? 4 : 8}" fill="#14183a" transform="rotate(${i * 30} 50 50)"/>`).join('');
+    el.innerHTML =
+      `<svg viewBox="0 0 100 100" role="img" aria-label="Clock">
+        <circle cx="50" cy="50" r="48" fill="#1b1d33"/>
+        <circle cx="50" cy="50" r="44" fill="#fffdf7" stroke="#a39d8c" stroke-width="2"/>
+        ${ticks}
+        <line class="h" x1="50" y1="52" x2="50" y2="28" stroke="#0c1c5c" stroke-width="4" stroke-linecap="round"/>
+        <line class="m" x1="50" y1="52" x2="50" y2="15" stroke="#2f54d6" stroke-width="3" stroke-linecap="round"/>
+        <line class="s" x1="50" y1="58" x2="50" y2="13" stroke="#ef4444" stroke-width="1.2"/>
+        <circle cx="50" cy="50" r="3" fill="#ef4444"/>
+      </svg>`;
+    const [h, m, s] = ['h', 'm', 's'].map((c) => el.querySelector('.' + c));
+    const tick = () => {
+      const d = new Date();
+      const sec = d.getSeconds();
+      const min = d.getMinutes() + sec / 60;
+      const hr = (d.getHours() % 12) + min / 60;
+      h.setAttribute('transform', `rotate(${hr * 30} 50 50)`);
+      m.setAttribute('transform', `rotate(${min * 6} 50 50)`);
+      s.setAttribute('transform', `rotate(${sec * 6} 50 50)`);
+    };
+    tick();
+    setInterval(tick, 1000);
+    return el;
+  }
+
+  // Calendar: days with a desktop file ("date:" in the file) get a red dot and open it when clicked
+  function calendar() {
+    const el = card('g-cal');
+    const today = new Date();
+    let year = today.getFullYear();
+    let month = today.getMonth();
+    let events = {}; // 'YYYY-MM-DD' -> [files]
+    const dayKey = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+    const render = () => {
+      const first = new Date(year, month, 1).getDay();
+      const days = new Date(year, month + 1, 0).getDate();
+      let cells = '<span></span>'.repeat(first);
+      for (let n = 1; n <= days; n++) {
+        const key = dayKey(year, month, n);
+        const items = events[key] || [];
+        const isToday = key === dayKey(today.getFullYear(), today.getMonth(), today.getDate());
+        const cls = [isToday ? 'today' : '', items.length ? 'has-event' : ''].join(' ').trim();
+        cells += items.length
+          ? `<button class="${cls}" data-day="${key}" title="${esc(items.map((f) => f.title || f.label || f.file || f.id).join('\n'))}">${n}</button>`
+          : `<span class="${cls}">${n}</span>`;
+      }
+      el.innerHTML =
+        `<div class="cal-head"><b>${today.getDate()}</b><span>${today.toLocaleDateString([], { weekday: 'long' })}<br>` +
+        `${today.toLocaleDateString([], { month: 'long', year: 'numeric' })}</span></div>` +
+        `<div class="cal-nav"><button data-step="-1" aria-label="Previous month">‹</button>` +
+        `<span>${new Date(year, month, 1).toLocaleDateString([], { month: 'long', year: 'numeric' })}</span>` +
+        `<button data-step="1" aria-label="Next month">›</button></div>` +
+        `<div class="cal-grid">${'SMTWTFS'.split('').map((c) => `<i>${c}</i>`).join('')}${cells}</div>`;
+    };
+
+    el.addEventListener('click', (e) => {
+      const step = e.target.closest('[data-step]');
+      if (step) {
+        month += Number(step.dataset.step);
+        if (month < 0) { month = 11; year--; }
+        if (month > 11) { month = 0; year++; }
+        render();
+        return;
+      }
+      const day = e.target.closest('[data-day]');
+      if (day) showDay(day.dataset.day, events[day.dataset.day]);
+    });
+
+    const load = () => {
+      events = {};
+      (window.desktopFiles || []).forEach((f) => datesOf(f).forEach((d) => (events[d] ||= []).push(f)));
+      render();
+    };
+    render();
+    // Desktop files load after the gadgets are built, so wait for them if needed
+    if (window.desktopFiles) load();
+    else window.addEventListener('files-ready', load, { once: true });
+    return el;
+  }
+
+  // RAM Usage: follows the memory used by open windows (see "Memory" in the desktop script)
+  function meter() {
+    const el = card('g-meter');
+    const ticks = Array.from({ length: 9 }, (_, i) =>
+      `<rect x="29.5" y="6" width="1" height="4" fill="#7fa0ff" transform="rotate(${-120 + i * 30} 30 30)"/>`).join('');
+    const dial = (key, unit) =>
+      `<div><svg viewBox="0 0 60 60" aria-hidden="true">
+          <circle cx="30" cy="30" r="27" fill="#0c0e1f" stroke="#a39d8c" stroke-width="2"/>
+          ${ticks}
+          <line class="needle" data-needle="${key}" x1="30" y1="30" x2="30" y2="10" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="30" cy="30" r="3" fill="#f5f0e4"/>
+        </svg><b data-val="${key}">0</b> ${unit}</div>`;
+    el.innerHTML = dial('ram', '% RAM') + dial('lag', 'ms lag');
+    el.title = 'Every open window uses memory. Close windows to free it up.';
+    const needle = (key, fraction) => {
+      el.querySelector(`[data-needle=${key}]`).style.transform = `rotate(${-120 + 240 * Math.min(fraction, 1)}deg)`;
+    };
+    const update = ({ used, total, lag, lagMax }) => {
+      const pct = Math.round((used / total) * 100);
+      needle('ram', pct / 100);
+      needle('lag', lag / lagMax);
+      el.querySelector('[data-val=ram]').textContent = pct;
+      el.querySelector('[data-val=lag]').textContent = lag;
+      el.classList.toggle('hot', lag > 0);
+    };
+    needle('ram', 0);
+    needle('lag', 0);
+    if (window.ramState) update(window.ramState);
+    window.addEventListener('ram-change', (e) => update(e.detail));
+    return el;
+  }
+
+  function slides() {
+    const el = card('g-slides');
+    el.innerHTML = '<p class="slides-empty">drop photos in assets/img/ to fill the slide show</p>';
+    const loaded = [];
+    let idx = 0;
+    const add = (src) => {
+      const img = new Image();
+      img.alt = '';
+      img.dataset.src = src;
+      img.onload = () => {
+        el.appendChild(img);
+        loaded.push(img);
+        if (loaded.length === 1) { img.classList.add('show'); el.classList.add('has'); }
+      };
+      img.src = src;
+    };
+    const fill = () => [...new Set([...(window.slideImages || []), ...EXTRA_SLIDES])].forEach(add);
+    // Desktop files load after the gadgets are built, so wait for them if needed
+    if (window.slideImages) fill();
+    else window.addEventListener('slides-ready', fill, { once: true });
+    setInterval(() => {
+      if (loaded.length < 2) return;
+      loaded[idx].classList.remove('show');
+      idx = (idx + 1) % loaded.length;
+      loaded[idx].classList.add('show');
+    }, 5000);
+    // Clicking the slide show opens the photo that's showing in the photo viewer
+    el.addEventListener('click', () => {
+      if (loaded[idx]) showPhoto(loaded[idx].dataset.src, true);
+    });
+    return el;
+  }
+
+  function feed() {
+    const el = card('g-feed');
+    el.innerHTML =
+      `<h4>Headlines</h4><ul>
+        <li><small>Nov 2026</small>New desktop-style site in progress</li>
+        <li><small>Nov 2026</small>Community cleanup: ${CLEANUP.bags} bags, ${CLEANUP.miles} miles</li>
+        <li><small>Nov 2025</small>Joined Two Robots Studios</li>
+      </ul>`;
+    return el;
+  }
+
+  function puzzle() {
+    const el = card('g-puzzle');
+    let order = [0, 1, 2, 3, 4, 5, 6, 7, 8]; // 8 is the empty slot
+    const neighbors = (p) => [p - 3, p + 3, p % 3 ? p - 1 : -1, p % 3 < 2 ? p + 1 : -1].filter((n) => n >= 0 && n < 9);
+    const swap = (p) => {
+      const blank = order.indexOf(8);
+      [order[p], order[blank]] = [order[blank], order[p]];
+    };
+    for (let i = 0; i < 120; i++) {
+      const opts = neighbors(order.indexOf(8));
+      swap(opts[Math.floor(Math.random() * opts.length)]);
+    }
+    const render = () => {
+      el.innerHTML = '';
+      order.forEach((tile, pos) => {
+        const b = document.createElement('button');
+        b.setAttribute('aria-label', tile === 8 ? 'Empty' : `Tile ${tile + 1}`);
+        if (tile === 8) b.className = 'blank';
+        else b.style.backgroundPosition = `${(tile % 3) * 50}% ${Math.floor(tile / 3) * 50}%`;
+        b.addEventListener('click', () => {
+          if (!neighbors(order.indexOf(8)).includes(pos)) return;
+          swap(pos);
+          render();
+        });
+        el.appendChild(b);
+      });
+      el.classList.toggle('solved', order.every((t, i) => t === i));
+    };
+    render();
+    return el;
+  }
+
+  const GADGETS = [
+    { id: 'clock', name: 'Clock', icon: 'i-clock', build: clock, on: true },
+    { id: 'calendar', name: 'Calendar', icon: 'i-cal', build: calendar, on: true },
+    { id: 'meter', name: 'RAM Usage', icon: 'i-meter', build: meter, on: true },
+    { id: 'slides', name: 'Slide Show', icon: 'i-slides', build: slides, on: true },
+    { id: 'feed', name: 'Headlines', icon: 'i-feed', build: feed, on: false },
+    { id: 'puzzle', name: 'Picture Puzzle', icon: 'i-puzzle', build: puzzle, on: false },
+  ];
+
+  let on = null;
+  try { on = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { /* storage blocked */ }
+  if (!Array.isArray(on)) on = GADGETS.filter((g) => g.on).map((g) => g.id);
+
+  const list = document.getElementById('gadget-list');
+  const grid = document.getElementById('gadget-grid');
+
+  GADGETS.forEach((g) => {
+    g.wrap = document.createElement('div');
+    g.wrap.className = 'gadget';
+    g.wrap.appendChild(g.build());
+    const x = document.createElement('button');
+    x.className = 'gadget-x';
+    x.textContent = '×';
+    x.setAttribute('aria-label', `Close ${g.name}`);
+    x.addEventListener('click', () => toggle(g.id, false));
+    g.wrap.appendChild(x);
+    list.appendChild(g.wrap);
+
+    g.tile = document.createElement('button');
+    g.tile.className = 'g-tile';
+    g.tile.innerHTML = `<svg><use href="#${g.icon}"/></svg><span>${g.name}</span>`;
+    g.tile.addEventListener('click', () => toggle(g.id, !on.includes(g.id)));
+    grid.appendChild(g.tile);
+  });
+
+  function apply() {
+    GADGETS.forEach((g) => {
+      const visible = on.includes(g.id);
+      g.wrap.hidden = !visible;
+      g.tile.classList.toggle('on', visible);
+      g.tile.setAttribute('aria-pressed', String(visible));
+    });
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(on)); } catch (e) { /* storage blocked */ }
+  }
+  function toggle(id, show) {
+    on = on.filter((i) => i !== id);
+    if (show) on.push(id);
+    apply();
+  }
+  apply();
+})();
+
+loadDesktop();
+</script>
 </body>
 </html>
