@@ -14,7 +14,7 @@ file: my_thing.txt
 label: My Thing
 # label = text under the icon (defaults to "file")
 type: text
-# type = text | image | folder | link | stats
+# type = text | image | video | folder | link | stats
 description: Small gray line under the heading (dates, place, etc.)
 
 # --- Where it shows up ---
@@ -33,7 +33,7 @@ width: 300
 # --- Look ---
 icon: doc
 # icon = doc, folder, star, mail, trash, game, vr, chart,
-#        cube, link, clock, cal, meter, slides, feed, puzzle
+#        cube, link, clock, cal, meter, slides, feed, puzzle, video
 image: assets/img/my-thing.jpg
 height: 140
 # height = image height in pixels
@@ -53,12 +53,20 @@ caption: Text shown under the photo when it's clicked
 slideshow: no
 # slideshow: no = leave this file's image out of the Slide Show gadget
 # (every file's image is in the slide show unless it says no)
+video: assets/TRU/my-clip.mp4
+# video = an .mp4 in the site OR a YouTube link (keep files under 100 MB)
+video-height: 200
+# video-height = player height in pixels (default 170, 200 for type: video)
+poster: assets/TRU/my-clip.jpg
+# poster = picture shown before the video plays (files only)
+loop: no
+# loop: yes = replay when it ends (files only)
 max-height: 300
 # max-height = content taller than this many px scrolls (with a scrollbar)
 big-title: no
 # big-title: yes = large heading (like welcome.txt)
 ram: 6
-# ram = memory this window uses, in MB (default 9 with an image, 6 without)
+# ram = memory this window uses, in MB (default 12 with a video, 9 with an image, 6 otherwise)
 
 # --- Calendar & daily log ---
 date: 2026-11-29

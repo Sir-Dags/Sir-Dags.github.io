@@ -1,11 +1,19 @@
 [
   "cleanup.md",
+
   "welcome.md",
   "wise-words.md",
+
   "experience.md",
   "projects.md",
+  "TRU.md",
+  "TRUConcepts.md",
+  "tru-concept-1.md",
+  "tru-concept-2.md",
+
   "skills.md",
   "contact.md",
+
   "daily.md",
   "two-robots.md",
   "ut-dallas.md",
@@ -18,6 +26,5 @@
   "matrix-multiply.md",
   "models-3d.md",
   "2026-11-29.md",
-  "TRU.md",
   "streamers.md"
 ]

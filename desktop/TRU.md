@@ -3,7 +3,7 @@ title: TRU
 file: C:\Projects\TRU
 label: Two Robots: Unleashed
 type: folder
-folder: projects
+desktop: yes
 
 width: 400
 ---

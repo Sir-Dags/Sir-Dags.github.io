@@ -268,6 +268,32 @@ pre.mono.scroll::-webkit-scrollbar-button:single-button { height: 12px; backgrou
 .shot.empty img { display: none; }
 .shot:not(.empty), .g-slides.has { cursor: help; }
 
+/* video player: "video:" field (a file like assets/TRU/x.mp4, or a YouTube link) */
+.clip {
+  position: relative;
+  margin: 0 0 8px;
+  padding: 2px;
+  background: var(--dark);
+  box-shadow: var(--sunken);
+}
+.clip video, .clip iframe { display: block; width: 100%; height: var(--h, 170px); border: 0; background: #000; }
+.clip.empty video { visibility: hidden; }
+.clip.empty {
+  background:
+    repeating-linear-gradient(45deg, rgba(31, 63, 180, 0.08) 0 6px, transparent 6px 12px),
+    var(--light);
+}
+.clip.empty::after {
+  content: "drop " attr(data-src);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-title);
+  font-size: 16px;
+  color: var(--title-b);
+}
+
 /* photo viewer */
 .viewer-pic {
   margin-bottom: 10px;
@@ -676,6 +702,7 @@ body.busy, body.busy * { cursor: progress !important; }
   <symbol id="i-game" viewBox="0 0 16 16"><path fill="#1b1d33" d="M2 5h12v1h1v6h-1v1H2v-1H1V6h1z"/><path fill="#f5f0e4" d="M2 6h12v6H2z"/><path fill="#2f54d6" d="M4 8h1V7h1v1h1v1H6v1H5V9H4z"/><path fill="#ef4444" d="M11 7h1v1h-1zM10 9h1v1h-1z"/></symbol>
   <symbol id="i-vr" viewBox="0 0 16 16"><path fill="#1b1d33" d="M1 5h14v7H9l-1-2-1 2H1z"/><path fill="#2f54d6" d="M2 6h5v3H2zM9 6h5v3H9z"/><path fill="#f5f0e4" d="M3 7h2v1H3zM10 7h2v1h-2z"/></symbol>
   <symbol id="i-chart" viewBox="0 0 16 16"><path fill="#1b1d33" d="M1 1h14v14H1z"/><path fill="#fffdf7" d="M2 2h12v12H2z"/><path fill="#2f54d6" d="M4 9h2v4H4zM7 6h2v7H7z"/><path fill="#ef4444" d="M10 4h2v9h-2z"/></symbol>
+  <symbol id="i-video" viewBox="0 0 16 16"><path fill="#1b1d33" d="M1 3h14v10H1z"/><path fill="#2f54d6" d="M2 4h12v8H2z"/><path fill="#f5f0e4" d="M2 4h1v1H2zM2 6h1v1H2zM2 8h1v1H2zM2 10h1v1H2zM13 4h1v1h-1zM13 6h1v1h-1zM13 8h1v1h-1zM13 10h1v1h-1z"/><path fill="#ef4444" d="M6 5h1v1h1v1h1v2H8v1H7v1H6z"/></symbol>
   <symbol id="i-cube" viewBox="0 0 16 16"><path fill="#1b1d33" d="M8 1l6 3v8l-6 3-6-3V4z"/><path fill="#f5f0e4" d="M8 2l5 2.5L8 7 3 4.5z"/><path fill="#2f54d6" d="M3 5.5l4.5 2.2v6L3 11.5z"/><path fill="#7fa0ff" d="M13 5.5l-4.5 2.2v6l4.5-2.2z"/></symbol>
   <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#1b1d33"/><circle cx="8" cy="8" r="6.5" fill="#fffdf7"/><path fill="#1b1d33" d="M7 3h2v5H7zM8 7h4v2H8z"/><path fill="#ef4444" d="M8 9h1v3H8z"/></symbol>
   <symbol id="i-cal" viewBox="0 0 16 16"><path fill="#1b1d33" d="M1 2h14v13H1z"/><path fill="#fffdf7" d="M2 6h12v8H2z"/><path fill="#2f54d6" d="M2 3h12v3H2z"/><path fill="#1b1d33" d="M4 1h1v3H4zM11 1h1v3h-1z"/><path fill="#a39d8c" d="M4 8h1v1H4zM6 8h1v1H6zM4 11h1v1H4zM6 11h1v1H6z"/><path fill="#ef4444" d="M9 9h3v3H9z"/></symbol>
@@ -758,7 +785,7 @@ body.busy, body.busy * { cursor: progress !important; }
 // Every icon and window comes from a file in desktop/ listed in desktop/files.json.
 // See desktop/_template.md for all the fields a file can have.
 const FILES_DIR = 'desktop/';
-const TYPE_ICONS = { text: 'doc', image: 'slides', folder: 'folder', link: 'link', stats: 'chart' };
+const TYPE_ICONS = { text: 'doc', image: 'slides', video: 'video', folder: 'folder', link: 'link', stats: 'chart' };
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const yes = (v) => /^(yes|true|1)$/i.test(String(v ?? '').trim());
@@ -835,6 +862,19 @@ function iconButton(f, cls = 'icon') {
   return `<button class="${cls}" data-open="${esc(f.id)}">${inner}</button>`;
 }
 
+// "video: assets/TRU/clip.mp4" plays the file; a YouTube link embeds the YouTube player
+function videoHtml(f) {
+  const src = f.video.trim();
+  const h = parseInt(f['video-height'], 10) || (f.type === 'video' ? 200 : 170);
+  const yt = src.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
+  if (yt) {
+    return `<figure class="clip" style="--h:${h}px"><iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}?enablejsapi=1" title="${esc(f.title || 'video')}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></figure>`;
+  }
+  const poster = f.poster ? ` poster="${esc(f.poster)}"` : '';
+  const loop = yes(f.loop) ? ' loop' : '';
+  return `<figure class="clip" data-src="${esc(src)}" style="--h:${h}px"><video src="${esc(src)}" controls preload="metadata" playsinline${poster}${loop}></video></figure>`;
+}
+
 function buildWindow(f, all) {
   const win = document.createElement('section');
   win.className = 'win';
@@ -845,7 +885,7 @@ function buildWindow(f, all) {
   if (f.y) win.dataset.y = f.y;
   if (f.ram) win.dataset.ram = f.ram;
   if (yes(f.open)) win.setAttribute('data-open-on-load', '');
-  const width = f.width || (f.type === 'folder' ? 400 : f.type === 'image' ? 360 : 300);
+  const width = f.width || (f.type === 'folder' ? 400 : f.type === 'image' || f.type === 'video' ? 360 : 300);
   win.style.setProperty('--w', width + 'px');
 
   let body = '';
@@ -882,6 +922,7 @@ function buildWindow(f, all) {
         body += `<figure class="shot" data-src="${esc(f.image)}" style="--h:${parseInt(h, 10)}px">${img}</figure>`;
       }
     }
+    if (f.video) body += videoHtml(f);
     if (f.title) body += yes(f['big-title']) ? `<h2>${inline(f.title)}</h2>` : `<h3>${inline(f.title)}</h3>`;
     if (f.description) body += `<p class="when">${inline(f.description)}</p>`;
     if (f.stats) {
@@ -1063,6 +1104,9 @@ function startDesktop() {
     reportRam();
   }
   function minimize(win) {
+    // Hidden windows stop playing their videos
+    win.querySelectorAll('video').forEach((v) => v.pause());
+    win.querySelectorAll('.clip iframe').forEach((f) => f.contentWindow?.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*'));
     win.hidden = true;
     win.classList.remove('active');
     win._task.classList.remove('active');
@@ -1079,7 +1123,7 @@ function startDesktop() {
   const RAM_BASE = 12;      // the "system" itself
   const LAG_START = 0.7;    // lag starts above 70% used
   const LAG_MAX = 1500;     // ms of lag when memory is full
-  const ramCost = (win) => Number(win.dataset.ram ?? (win.querySelector('.shot') ? 9 : 6));
+  const ramCost = (win) => Number(win.dataset.ram ?? (win.querySelector('.clip') ? 12 : win.querySelector('.shot') ? 9 : 6));
   const isOpen = (win) => !win._task.hidden;
   const ramUsed = () => wins.filter(isOpen).reduce((sum, w) => sum + ramCost(w), RAM_BASE);
   function lagMs() {
@@ -1172,6 +1216,14 @@ function startDesktop() {
     img.addEventListener('error', () => shot.classList.add('empty'));
     img.addEventListener('load', () => shot.classList.remove('empty'));
     if (img.complete && !img.naturalWidth) shot.classList.add('empty');
+  });
+
+  // Video slots show a "drop assets/..." placeholder until the file exists
+  document.querySelectorAll('.clip video').forEach((v) => {
+    const clip = v.closest('.clip');
+    v.addEventListener('error', () => clip.classList.add('empty'));
+    v.addEventListener('loadedmetadata', () => clip.classList.remove('empty'));
+    if (v.error) clip.classList.add('empty');
   });
 
   // Clock

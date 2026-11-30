@@ -73,6 +73,8 @@ type: text
 #     link   - only an icon. Clicking it opens "url" in a new tab.
 #              It has no window and doesn't use memory.
 #     stats  - big number boxes from "stats" (like the Trash window)
+#     video  - same as text, but the video is bigger by default
+#              (200px tall, window 360px wide) and the icon is a film
 
 
 # ---------- WHERE IT SHOWS UP ----------
@@ -102,7 +104,7 @@ width: 320
 icon: star
 #   Icon for the title bar, desktop and folders. Choices:
 #     doc, folder, star, mail, trash, game, vr, chart, cube, link,
-#     clock, cal, meter, slides, feed, puzzle
+#     clock, cal, meter, slides, feed, puzzle, video
 #   If left out, it's picked from the type
 #   (text = doc, image = slides, folder = folder, link = link, stats = chart).
 
@@ -146,6 +148,33 @@ slideshow: yes
 #   Photos that don't belong to any window can be added to EXTRA_SLIDES
 #   near the top of the gadgets script in index.html.
 
+video: assets/TRU/concept-1.mp4
+#   A video player at the top of the window (under the picture, if any).
+#   Either:
+#     - a file in the site, e.g. assets/TRU/concept-1.mp4
+#       (.mp4 works in every browser; .webm works in most).
+#       Until the file exists, a striped box says "drop assets/...".
+#       GitHub won't take files over 100 MB, so keep clips small.
+#     - or a YouTube link (youtube.com/watch?v=..., youtu.be/...,
+#       or youtube.com/shorts/...), which embeds YouTube's player.
+#       Best for long or big videos.
+#   Videos pause when their window is minimized or closed.
+#   A window with a video uses 12 MB of RAM by default.
+
+video-height: 200
+#   Video height in pixels. Default: 170 (200 for type: video).
+
+poster: assets/TRU/concept-1.jpg
+#   Optional picture shown before the video plays (files only, not YouTube).
+
+loop: no
+#   yes = the video starts over when it ends (files only).
+#
+#   CONCEPT VIDEOS: desktop/TRUConcepts.md is a folder (ID truconcepts)
+#   inside the TRU folder. To add a video, put the .mp4 in assets/TRU/,
+#   copy desktop/tru-concept-1.md, rename it (e.g. tru-concept-2.md),
+#   change its video/title/text, and add the new name to files.json.
+
 max-height: 300
 #   Optional. Once the window's content is taller than this many pixels,
 #   it stops growing and gets a scrollbar instead. Scroll it with the
@@ -157,7 +186,8 @@ big-title: no
 
 ram: 6
 #   How many MB of memory this window uses while it's open
-#   (minimized still counts). Default: 9 with an image, 6 without.
+#   (minimized still counts). Default: 12 with a video, 9 with an image,
+#   6 otherwise.
 #   The RAM Usage gadget adds these up; past 70% everything lags.
 
 
