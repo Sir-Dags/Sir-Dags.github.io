@@ -6,8 +6,7 @@ description: a new challenger appaches -- Sir Dags (game dev)
 big-title: yes
 date: 2026-11-29
 max-height: 300
-buttons:    Game Lens = https://www.youtube.com/watch?v=obXwpWRYqi8&pp,
-    Crimson Blades = https://www.youtube.com/watch?v=5gAx2g8Avv4,
+buttons:    Game Lens = https://www.youtube.com/watch?v=obXwpWRYqi8&pp, Crimson Blades = https://www.youtube.com/watch?v=xQ4Swya9SmY,
 
 
 folder: TRU
